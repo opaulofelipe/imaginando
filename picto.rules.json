@@ -100,7 +100,7 @@
           },
           "clues": {
             "$i": {
-              ".validate": "$i.matches(/^[0-4]$/) && (newData.isNumber() && newData.val() >= 0 && newData.val() <= 89)"
+              ".validate": "$i.matches(/^[0-4]$/) && (newData.isNumber() && newData.val() >= 0 && newData.val() <= 119)"
             }
           },
           "category": {
