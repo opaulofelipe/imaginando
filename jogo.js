@@ -2,7 +2,7 @@
 const groups = [
   ['Tipo','O que é?','🧍 Pessoa|🐾 Animal|🌿 Vegetal|📦 Objeto|📍 Lugar|🍴 Alimento|🚗 Veículo|🎨 Obra|💭 Sentimento|💡 Conceito|📅 Acontecimento|👥 Grupo|⚡ Fenômeno|⚙️ Invenção|🗣️ Expressão|🏛️ Instituição|🧬 Ser vivo|🎭 Personagem'],
   ['Ação','O que faz?','🏃 Mover|🛑 Parar|🗣️ Comunicar|🧠 Pensar|👀 Perceber|🛠️ Criar|💥 Destruir|🔄 Transformar|🤝 Ajudar|⚔️ Confrontar|🔎 Procurar|🛡️ Proteger|📈 Aumentar|📉 Diminuir|🤲 Dar|✊ Pegar|🔗 Unir|✂️ Separar'],
-  ['Características','Como é?','🐘 Grande|🐜 Pequeno|⚡ Rápido|🐢 Lento|💪 Forte|🪶 Fraco|🔥 Quente|❄️ Frio|➕ Positivo|➖ Negativo|💥 Intenso|🫧 Suave|🏺 Antigo|🆕 Moderno|⭕ Redondo|📏 Alongado|🧱 Sólido|💧 Fluido'],
+  ['Traço','Como é?','🐘 Grande|🐜 Pequeno|⚡ Rápido|🐢 Lento|💪 Forte|🪶 Fraco|🔥 Quente|❄️ Frio|➕ Positivo|➖ Negativo|💥 Intenso|🫧 Suave|🏺 Antigo|🆕 Moderno|⭕ Redondo|📏 Alongado|🧱 Sólido|💧 Fluido'],
   ['Cor','Qual é o aspecto visual?','🔴 Vermelho|🟠 Laranja|🟡 Amarelo|🟢 Verde|🔵 Azul|🟣 Roxo|🟤 Marrom|⚫ Preto|⚪ Branco|🌸 Rosa|🩶 Cinza|🥇 Dourado|🥈 Prateado|🌈 Colorido|💎 Transparente|🌑 Escuro|✨ Brilhante|🔲 Padronizado'],
   ['Tema','A que universo pertence?','🌿 Natureza|🏙️ Sociedade|🧪 Ciência|💻 Tecnologia|📜 História|🏛️ Política|💰 Economia|🎨 Cultura|🧠 Mente|🧬 Corpo|🙏 Religião|⚽ Esporte|💼 Trabalho|🏠 Cotidiano|🧙 Ficção|🌌 Universo|🕰️ Tempo|🫂 Relações']
 ].map(([label,title,raw],g)=>({label,title,items:raw.split('|').map((s,i)=>({id:g*18+i,emoji:s.slice(0,s.indexOf(' ')),label:s.slice(s.indexOf(' ')+1)}))}));
