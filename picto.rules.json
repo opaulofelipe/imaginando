@@ -1,0 +1,155 @@
+{
+  "rules": {
+    "picto": {
+      "$code": {
+        ".validate": "newData.hasChildren(['host', 'born', 'players', 'options'])",
+        "host": {
+          ".validate": "newData.isString() && newData.val().length <= 128"
+        },
+        "born": {
+          ".validate": "newData.isNumber() && newData.val() <= now"
+        },
+        "players": {
+          "$seat": {
+            ".validate": "newData.hasChildren(['uid', 'name']) && $seat.matches(/^[a-f]$/)",
+            "uid": {
+              ".validate": "newData.isString() && newData.val().length <= 128"
+            },
+            "name": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 18"
+            },
+            "$other": {
+              ".validate": "false"
+            },
+            ".write": "auth != null && !root.child('picto').child($code).child('game').exists() && root.child('picto').child($code).exists() && ((!data.exists() && newData.child('uid').val() == auth.uid) || (!newData.exists() && $seat != 'a' && (data.child('uid').val() == auth.uid || root.child('picto').child($code).child('host').val() == auth.uid)))"
+          }
+        },
+        "options": {
+          ".validate": "newData.hasChildren(['cycles', 'tries', 'cats', 'show'])",
+          "cycles": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 4"
+          },
+          "tries": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 3"
+          },
+          "cats": {
+            "$i": {
+              ".validate": "$i.matches(/^[0-7]$/) && (newData.isString() && newData.val().length <= 30)"
+            }
+          },
+          "show": {
+            ".validate": "newData.isBoolean()"
+          },
+          "$other": {
+            ".validate": "false"
+          }
+        },
+        "game": {
+          ".validate": "newData.hasChildren(['stage', 'rev', 'key', 'ids', 'names', 'giver', 'scores', 'round', 'cycles', 'tries', 'cats', 'show'])",
+          "cycles": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 4"
+          },
+          "tries": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 3"
+          },
+          "cats": {
+            "$i": {
+              ".validate": "$i.matches(/^[0-7]$/) && (newData.isString() && newData.val().length <= 30)"
+            }
+          },
+          "show": {
+            ".validate": "newData.isBoolean()"
+          },
+          "stage": {
+            ".validate": "newData.val() == 'choose' || newData.val() == 'guess' || newData.val() == 'result' || newData.val() == 'final'"
+          },
+          "key": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "rev": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "ids": {
+            "$i": {
+              ".validate": "$i.matches(/^[0-5]$/) && (newData.isString() && newData.val().length <= 128)"
+            }
+          },
+          "names": {
+            "$i": {
+              ".validate": "$i.matches(/^[0-5]$/) && (newData.isString() && newData.val().length <= 18)"
+            }
+          },
+          "scores": {
+            "$i": {
+              ".validate": "$i.matches(/^[0-5]$/) && (newData.isNumber() && newData.val() >= 0 && newData.val() <= 100)"
+            }
+          },
+          "round": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 23"
+          },
+          "giver": {
+            ".validate": "newData.isString() && newData.val().length <= 128"
+          },
+          "turn": {
+            ".validate": "newData.isString() && newData.val().length <= 128"
+          },
+          "used": {
+            "$i": {
+              ".validate": "$i.matches(/^([0-9]|1[0-9]|2[0-3])$/) && newData.isString() && newData.val().length <= 150"
+            }
+          },
+          "clues": {
+            "$i": {
+              ".validate": "$i.matches(/^[0-4]$/) && (newData.isNumber() && newData.val() >= 0 && newData.val() <= 89)"
+            }
+          },
+          "category": {
+            ".validate": "newData.isString() && newData.val().length <= 30"
+          },
+          "answer": {
+            ".validate": "newData.isString() && newData.val().length <= 150"
+          },
+          "winner": {
+            ".validate": "newData.isNumber() && newData.val() >= -1 && newData.val() <= 5"
+          },
+          "history": {
+            "$i": {
+              ".validate": "newData.hasChildren(['player', 'guess']) && $i.matches(/^([0-9]|1[0-4])$/)",
+              "player": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5"
+              },
+              "guess": {
+                ".validate": "newData.isString() && newData.val().length <= 120"
+              },
+              "$other": {
+                ".validate": "false"
+              }
+            }
+          },
+          "pending": {
+            ".validate": "newData.hasChildren(['text', 'rev'])",
+            "text": {
+              ".validate": "newData.isString() && newData.val().length <= 120"
+            },
+            "rev": {
+              ".validate": "newData.isString() && newData.val().length <= 20"
+            },
+            "$other": {
+              ".validate": "false"
+            },
+            ".write": "auth != null && !data.exists() && data.parent().child('stage').val() == 'guess' && data.parent().child('turn').val() == auth.uid && newData.child('rev').val() == data.parent().child('rev').val()"
+          },
+          "$other": {
+            ".validate": "false"
+          },
+          ".write": "auth != null && (root.child('picto').child($code).child('host').val() == auth.uid || (data.child('giver').val() == auth.uid && newData.child('giver').val() == auth.uid && newData.child('key').val() == data.child('key').val() && newData.child('round').val() == data.child('round').val() && ((data.child('stage').val() == 'choose' && newData.child('stage').val() == 'guess') || (data.child('stage').val() == 'guess' && data.child('pending').exists() && (newData.child('stage').val() == 'guess' || newData.child('stage').val() == 'result')))))"
+        },
+        "$other": {
+          ".validate": "false"
+        },
+        ".read": "auth != null && $code.matches(/^[A-HJ-NP-Z2-9]{6}$/)",
+        ".write": "auth != null && $code.matches(/^[A-HJ-NP-Z2-9]{6}$/) && ((!data.exists() && newData.child('host').val() == auth.uid && newData.child('players/a/uid').val() == auth.uid && newData.child('born').val() == now && !newData.child('game').exists()) || (!newData.exists() && data.child('host').val() == auth.uid))"
+      }
+    }
+  }
+}

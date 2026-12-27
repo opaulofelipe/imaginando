@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Pictô · Regras das salas</title>
+<style>
+*{box-sizing:border-box}body{background:#fff9ed;color:#202039;font:16px/1.5 system-ui,sans-serif;max-width:840px;margin:30px auto;padding:0 20px}
+h1{font-size:30px;line-height:1.15;letter-spacing:-1px}a{color:#254d88}textarea{font:14px/1.4 monospace;width:100%;height:180px;border:2px solid;border-radius:12px;padding:12px;background:#fff}
+button{color:inherit;border:2px solid;border-radius:10px;box-shadow:2px 3px #202039;padding:12px;background:#ffcf54;font:bold 16px system-ui;cursor:pointer;margin:5px 0 10px}button:disabled{opacity:.45}#msg{color:#a42710;font-weight:600}#msg.ok{color:#13563f}label{display:block;margin:12px 0 6px;font-weight:bold}li{margin:8px 0}
+</style>
+<h1>Pictô · Ativar salas online</h1>
+<p>Esta ferramenta funciona no seu navegador. Ela acrescenta o bloco <b>picto</b> às regras que você colar aqui. Nada é enviado ou publicado automaticamente.</p>
+<ol>
+<li>Confirme o acesso <b>Anônimo</b> nos <a href="https://console.firebase.google.com/project/cinemabattle-6ecc7/authentication/providers" target="_blank" rel="noopener noreferrer">métodos de login</a> do projeto.</li>
+<li>Abra as <a href="https://console.firebase.google.com/project/cinemabattle-6ecc7/database/cinemabattle-6ecc7-default-rtdb/rules" target="_blank" rel="noopener noreferrer">regras do Realtime Database</a> em <b>cinemabattle-6ecc7</b>. Guarde uma cópia das regras atuais antes de alterar o editor.</li>
+<li>Cole o conteúdo completo abaixo. O campo aceita JSON com comentários. Não cole credenciais, chaves privadas ou arquivos de configuração.</li>
+</ol>
+<label for="src">1. Regras atuais</label>
+<textarea id="src" spellcheck="false" placeholder="Cole aqui todo o conteúdo do editor de regras"></textarea>
+<button id="merge">Adicionar regras do Pictô</button>
+<div id="msg" role="status"></div>
+<label for="out">2. Regras combinadas</label>
+<textarea id="out" readonly spellcheck="false"></textarea>
+<button id="copy" disabled>Copiar resultado completo</button>
+<p>Confira se os outros jogos continuam no resultado. Se o editor ainda tiver as mesmas regras que você copiou, substitua o conteúdo pelo resultado completo e clique em <b>Publicar</b>. Se outra pessoa alterou as regras, faça a combinação de novo com a nova versão.</p>
+<script>
+const block={"$code": {".validate": "newData.hasChildren(['host', 'born', 'players', 'options'])", "host": {".validate": "newData.isString() && newData.val().length <= 128"}, "born": {".validate": "newData.isNumber() && newData.val() <= now"}, "players": {"$seat": {".validate": "newData.hasChildren(['uid', 'name']) && $seat.matches(/^[a-f]$/)", "uid": {".validate": "newData.isString() && newData.val().length <= 128"}, "name": {".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 18"}, "$other": {".validate": "false"}, ".write": "auth != null && !root.child('picto').child($code).child('game').exists() && root.child('picto').child($code).exists() && ((!data.exists() && newData.child('uid').val() == auth.uid) || (!newData.exists() && $seat != 'a' && (data.child('uid').val() == auth.uid || root.child('picto').child($code).child('host').val() == auth.uid)))"}}, "options": {".validate": "newData.hasChildren(['cycles', 'tries', 'cats', 'show'])", "cycles": {".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 4"}, "tries": {".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 3"}, "cats": {"$i": {".validate": "$i.matches(/^[0-7]$/) && (newData.isString() && newData.val().length <= 30)"}}, "show": {".validate": "newData.isBoolean()"}, "$other": {".validate": "false"}}, "game": {".validate": "newData.hasChildren(['stage', 'rev', 'key', 'ids', 'names', 'giver', 'scores', 'round', 'cycles', 'tries', 'cats', 'show'])", "cycles": {".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 4"}, "tries": {".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 3"}, "cats": {"$i": {".validate": "$i.matches(/^[0-7]$/) && (newData.isString() && newData.val().length <= 30)"}}, "show": {".validate": "newData.isBoolean()"}, "stage": {".validate": "newData.val() == 'choose' || newData.val() == 'guess' || newData.val() == 'result' || newData.val() == 'final'"}, "key": {".validate": "newData.isString() && newData.val().length <= 20"}, "rev": {".validate": "newData.isString() && newData.val().length <= 20"}, "ids": {"$i": {".validate": "$i.matches(/^[0-5]$/) && (newData.isString() && newData.val().length <= 128)"}}, "names": {"$i": {".validate": "$i.matches(/^[0-5]$/) && (newData.isString() && newData.val().length <= 18)"}}, "scores": {"$i": {".validate": "$i.matches(/^[0-5]$/) && (newData.isNumber() && newData.val() >= 0 && newData.val() <= 100)"}}, "round": {".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 23"}, "giver": {".validate": "newData.isString() && newData.val().length <= 128"}, "turn": {".validate": "newData.isString() && newData.val().length <= 128"}, "used": {"$i": {".validate": "$i.matches(/^([0-9]|1[0-9]|2[0-3])$/) && newData.isString() && newData.val().length <= 150"}}, "clues": {"$i": {".validate": "$i.matches(/^[0-4]$/) && (newData.isNumber() && newData.val() >= 0 && newData.val() <= 89)"}}, "category": {".validate": "newData.isString() && newData.val().length <= 30"}, "answer": {".validate": "newData.isString() && newData.val().length <= 150"}, "winner": {".validate": "newData.isNumber() && newData.val() >= -1 && newData.val() <= 5"}, "history": {"$i": {".validate": "newData.hasChildren(['player', 'guess']) && $i.matches(/^([0-9]|1[0-4])$/)", "player": {".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5"}, "guess": {".validate": "newData.isString() && newData.val().length <= 120"}, "$other": {".validate": "false"}}}, "pending": {".validate": "newData.hasChildren(['text', 'rev'])", "text": {".validate": "newData.isString() && newData.val().length <= 120"}, "rev": {".validate": "newData.isString() && newData.val().length <= 20"}, "$other": {".validate": "false"}, ".write": "auth != null && !data.exists() && data.parent().child('stage').val() == 'guess' && data.parent().child('turn').val() == auth.uid && newData.child('rev').val() == data.parent().child('rev').val()"}, "$other": {".validate": "false"}, ".write": "auth != null && (root.child('picto').child($code).child('host').val() == auth.uid || (data.child('giver').val() == auth.uid && newData.child('giver').val() == auth.uid && newData.child('key').val() == data.child('key').val() && newData.child('round').val() == data.child('round').val() && ((data.child('stage').val() == 'choose' && newData.child('stage').val() == 'guess') || (data.child('stage').val() == 'guess' && data.child('pending').exists() && (newData.child('stage').val() == 'guess' || newData.child('stage').val() == 'result')))))"}, "$other": {".validate": "false"}, ".read": "auth != null && $code.matches(/^[A-HJ-NP-Z2-9]{6}$/)", ".write": "auth != null && $code.matches(/^[A-HJ-NP-Z2-9]{6}$/) && ((!data.exists() && newData.child('host').val() == auth.uid && newData.child('players/a/uid').val() == auth.uid && newData.child('born').val() == now && !newData.child('game').exists()) || (!newData.exists() && data.child('host').val() == auth.uid))"}};
+const src=document.querySelector('#src'),out=document.querySelector('#out'),copy=document.querySelector('#copy'),msg=document.querySelector('#msg');
+function reset(){out.value='';copy.disabled=true;msg.textContent='';msg.className=''}
+src.oninput=reset;
+function mask(s){
+  // Preserva os índices do original, inclusive onde havia comentários.
+  return s.replace(/"(?:[^"\\]|\\.)*"|\/\/[^\n\r]*|\/\*[\s\S]*?\*\//g,x=>x.startsWith('"')?x:' '.repeat(x.length));
+}
+function clean(s){
+  return mask(s).replace(/"(?:[^"\\]|\\.)*"|,(?=\s*[}\]])/g,x=>x===','?' ':x);
+}
+document.querySelector('#merge').onclick=()=>{
+  reset();
+  try{
+    const raw=src.value, str=clean(raw),db=JSON.parse(str);
+    if(!db?.rules||typeof db.rules!=='object'||Array.isArray(db.rules)||Object.keys(db).length!==1)throw Error('Use o conteúdo completo do editor do Realtime Database, com a chave rules.');
+    const root=db.rules, keys=Object.keys(root);
+    if(['.read','.write'].some(k=>k in root&&root[k]!==false&&root[k]!=='false')||keys.some(k=>k.startsWith('$')))throw Error('Há uma permissão ou regra genérica na raiz. Revise-a antes de combinar, pois ela também pode dar acesso às salas do Pictô.');
+    if('picto' in root)throw Error(JSON.stringify(root.picto)===JSON.stringify(block)?'O bloco do Pictô já está instalado. Não é preciso publicar de novo.':'Já existe um bloco picto diferente. Nenhuma regra foi substituída.');
+    const prefix=/^\s*\{\s*"rules"\s*:\s*\{/.exec(str);
+    if(!prefix)throw Error('Não encontrei a abertura do bloco rules.');
+    const offset=prefix[0].length;
+    const insert='\n    "picto": '+JSON.stringify(block,null,2).replaceAll('\n','\n    ')+(keys.length?',':'')+'\n';
+    const result=raw.slice(0,offset)+insert+raw.slice(offset);
+    const check=JSON.parse(clean(result)).rules;
+    if(JSON.stringify(check.picto)!==JSON.stringify(block))throw Error('Falha ao conferir o bloco novo.');
+    delete check.picto;
+    if(JSON.stringify(root)!==JSON.stringify(check))throw Error('O resultado não preservou as regras atuais.');
+    out.value=result;copy.disabled=false;msg.className='ok';
+    msg.textContent='Bloco picto acrescentado. '+(keys.length?'Mantidos os blocos '+keys.join(', ')+'.':'Não havia outros blocos.');
+  }catch(e){msg.textContent=e instanceof SyntaxError?'JSON inválido. Verifique se copiou as regras completas.':e.message}
+};
+copy.onclick=async()=>{
+  out.select();
+  try{await navigator.clipboard.writeText(out.value);copy.textContent='Copiado!'}
+  catch{copy.textContent=document.execCommand('copy')?'Copiado!':'Use Ctrl+C ou ⌘C para copiar'}
+  setTimeout(()=>copy.textContent='Copiar resultado completo',2200);
+};
+</script></html>
