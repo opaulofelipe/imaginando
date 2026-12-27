@@ -1,11 +1,31 @@
 // Lógica compartilhada pelos modos local e online.
 const groups = [
-  ['Tipo','O que é?','🧍 Pessoa|🐾 Animal|🌿 Vegetal|📦 Objeto|📍 Lugar|🍴 Alimento|🚗 Veículo|🎨 Obra|💭 Sentimento|💡 Conceito|📅 Acontecimento|👥 Grupo|⚡ Fenômeno|⚙️ Invenção|🗣️ Expressão|🏛️ Instituição|🧬 Ser vivo|🎭 Personagem'],
-  ['Ação','O que faz?','🏃 Mover|🛑 Parar|🗣️ Comunicar|🧠 Pensar|👀 Perceber|🛠️ Criar|💥 Destruir|🔄 Transformar|🤝 Ajudar|⚔️ Confrontar|🔎 Procurar|🛡️ Proteger|📈 Aumentar|📉 Diminuir|🤲 Dar|✊ Pegar|🔗 Unir|✂️ Separar'],
-  ['Traço','Como é?','🐘 Grande|🐜 Pequeno|⚡ Rápido|🐢 Lento|💪 Forte|🪶 Fraco|🔥 Quente|❄️ Frio|➕ Positivo|➖ Negativo|💥 Intenso|🫧 Suave|🏺 Antigo|🆕 Moderno|⭕ Redondo|📏 Alongado|🧱 Sólido|💧 Fluido'],
-  ['Cor','Qual é o aspecto visual?','🔴 Vermelho|🟠 Laranja|🟡 Amarelo|🟢 Verde|🔵 Azul|🟣 Roxo|🟤 Marrom|⚫ Preto|⚪ Branco|🌸 Rosa|🩶 Cinza|🥇 Dourado|🥈 Prateado|🌈 Colorido|💎 Transparente|🌑 Escuro|✨ Brilhante|🔲 Padronizado'],
-  ['Tema','A que universo pertence?','🌿 Natureza|🏙️ Sociedade|🧪 Ciência|💻 Tecnologia|📜 História|🏛️ Política|💰 Economia|🎨 Cultura|🧠 Mente|🧬 Corpo|🙏 Religião|⚽ Esporte|💼 Trabalho|🏠 Cotidiano|🧙 Ficção|🌌 Universo|🕰️ Tempo|🫂 Relações']
-].map(([label,title,raw],g)=>({label,title,items:raw.split('|').map((s,i)=>({id:g*18+i,emoji:s.slice(0,s.indexOf(' ')),label:s.slice(s.indexOf(' ')+1)}))}));
+  [
+    "Tipo",
+    "O que é?",
+    "🧍 Pessoa|🐾 Animal|🌿 Vegetal|📦 Objeto|📍 Lugar|🍴 Comida|🚗 Veículo|📖 Livro|🎬 Filme|🎵 Música|🎭 Personagem|💭 Sentimento|💡 Conceito|📅 Evento|👥 Grupo|⚡ Fenômeno|🗣️ Expressão|🎮 Jogo|👔 Profissão|🦠 Doença|🏗️ Construção|⚙️ Invenção|🔣 Símbolo|🎸 Instrumento"
+  ],
+  [
+    "Ação",
+    "O que faz?",
+    "🏃 Mover|✈️ Voar|🏊 Nadar|🗣️ Falar|🧠 Pensar|👀 Ver|👂 Ouvir|🍴 Comer|😴 Dormir|🛠️ Criar|💥 Destruir|🔄 Mudar|⚔️ Lutar|🤝 Ajudar|🔎 Buscar|🔗 Unir|✂️ Separar|🛡️ Proteger|🧳 Viajar|💃 Dançar|💼 Trabalhar|🧑‍🏫 Ensinar|🙈 Esconder|🚫 Impedir"
+  ],
+  [
+    "Traço",
+    "Como é?",
+    "🐘 Grande|🐜 Pequeno|⚡ Rápido|🐢 Lento|💪 Forte|🪫 Fraco|🔥 Quente|❄️ Frio|➕ Positivo|➖ Negativo|🏺 Antigo|🆕 Novo|💥 Intenso|🫧 Suave|🧩 Complexo|👌 Simples|💀 Perigoso|😂 Engraçado|🪶 Leve|🏋️ Pesado|✅ Real|💭 Imaginário|💎 Raro|🔁 Comum"
+  ],
+  [
+    "Cor",
+    "Qual é o aspecto visual?",
+    "🔴 Vermelho|🟠 Laranja|🟡 Amarelo|🟢 Verde|🔵 Azul|🟣 Roxo|🟤 Marrom|⚫ Preto|⚪ Branco|🌸 Rosa|🩶 Cinza|🌈 Colorido|✨ Brilhante|💎 Transparente|⭕ Redondo|🟦 Quadrado|🔺 Pontudo|📏 Comprido|🥇 Dourado|🥈 Prateado|🦓 Listrado|🌑 Escuro|🧱 Sólido|💧 Líquido"
+  ],
+  [
+    "Tema",
+    "A que universo pertence?",
+    "🇧🇷 Brasil|🌍 Mundo|🌳 Natureza|🌊 Água|🌌 Espaço|📜 História|🏛️ Política|💰 Dinheiro|🧪 Ciência|💻 Tecnologia|🙏 Religião|🎨 Arte|⚽ Esporte|🧙 Fantasia|🏠 Cotidiano|💼 Trabalho|🧬 Corpo|🕰️ Tempo|👪 Família|⚔️ Guerra|❤️ Amor|🩺 Saúde|🎓 Educação|🐉 Mitologia"
+  ]
+].map(([label,title,raw],g)=>({label,title,items:raw.split('|').map((s,i)=>({id:g*24+i,emoji:s.slice(0,s.indexOf(' ')),label:s.slice(s.indexOf(' ')+1)}))}));
 const icons=groups.flatMap(g=>g.items);
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/^(o|a|os|as|the)\s+/,'').replace(/[^a-z0-9]/g,'');
 const match=(w,guess)=>!!norm(guess)&&[w.palavra,...(w.aceita||[])].some(a=>norm(a)===norm(guess));
