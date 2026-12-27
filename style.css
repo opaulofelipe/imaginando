@@ -380,3 +380,10 @@ dialog p,dialog li{font-size:15px}
 
 /* Abas compactas: evita que rótulos invadam abas vizinhas. */
 .tabs button{flex:1 1 0;min-width:0;padding-inline:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 24 dicas por aba, sem paginação. */
+.choosing .grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(6,auto)}
+.choosing .symbol{min-width:0;padding-inline:2px}
+.choosing .caption{overflow-wrap:anywhere}
+@media(min-width:761px), (orientation:landscape) and (min-width:560px){.choosing .grid{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(4,1fr)}}
+@media(orientation:landscape) and (max-height:550px) and (min-width:560px){.choosing .symbol{min-height:clamp(38px,calc((100svh - 140px)/4),65px);gap:0}.choosing .symbol .emoji{font-size:clamp(19px,5.5svh,28px)}.choosing .caption{font-size:clamp(10px,2.8svh,13px)}}
