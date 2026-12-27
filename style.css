@@ -377,3 +377,6 @@ dialog p,dialog li{font-size:15px}
  .choosing .primary{font-size:13px;padding:6px 3px;gap:4px}
  .choosing .symbol[aria-pressed=true]::after{width:12px;font-size:9px;line-height:12px;top:1px;right:1px}
 }
+
+/* Abas compactas: evita que rótulos invadam abas vizinhas. */
+.tabs button{flex:1 1 0;min-width:0;padding-inline:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
