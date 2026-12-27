@@ -83,7 +83,7 @@ function help(){
   dialog('Como jogar',`<ol>
   <li><b>Reúna de 2 a 6 pessoas.</b> Usem o mesmo aparelho ou compartilhem um código de sala. Cada volta dá a todos uma vez de escolher dicas.</li>
   <li><b>Vocês têm 5 minutos por rodada.</b> O tempo começa ao abrir a rodada. Quanto mais rápido você enviar as dicas, mais tempo os outros terão para adivinhar.</li>
-  <li><b>Veja a palavra em segredo.</b> Você pode trocar o sorteio uma vez. Escolha de 1 a 5 símbolos em qualquer ordem. Toque de novo para remover. Cada aba mostra os 18 símbolos de uma vez.</li>
+  <li><b>Veja a palavra em segredo.</b> Você pode trocar o sorteio uma vez. Escolha de 1 a 5 símbolos em qualquer ordem. Toque de novo para remover. Cada aba mostra os 24 símbolos de uma vez.</li>
   <li><b>Passe a vez.</b> Depois de enviar as dicas, os demais digitam um palpite por vez, na ordem da lista. É possível passar. A rodada termina no primeiro acerto, quando acabam as tentativas ou quando o relógio chega a zero.</li>
   <li><b>Some os pontos.</b> Quem acerta ganha 2 pontos e quem deu as dicas ganha 1. Sem acerto, ninguém pontua. Em caso de empate, a vitória é compartilhada.</li></ol>
   <div class="example">🐾 🏊 🔺 🔵 🌊<small>Animal, nadar, pontudo, azul e água</small><b>Uma possibilidade é “tubarão”.</b></div>
