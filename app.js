@@ -18,11 +18,52 @@ const go=(a,label,attrs='')=>button(a,label+svg('arrow'),'primary',attrs);
 const store=(key,value)=>{try{if(value===null)localStorage.removeItem('picto1:'+key);else localStorage.setItem('picto1:'+key,JSON.stringify(value))}catch{}};
 const read=key=>{try{return JSON.parse(localStorage.getItem('picto1:'+key))}catch{return null}};
 let words=[],categories=[],settings,screen='home',s=null,net=null,room=null,draft=null,reveal=false;
-let tab=0,page=0,names=read('names')||['','',''],nickname=read('nickname')||'',invite='',busy=false,checking='',toastTimer;
+let tab=0,names=read('names')||['','',''],nickname=read('nickname')||'',invite='',busy=false,checking='',toastTimer;
 const unit=(n,label)=>n+' '+label+(n>1?'s':'');
 const isHost=()=>!net||net.uid===room?.host;
 const giving=()=>!net||net.uid===s.giver;
 const secretKey=()=>net?'draft'+net.code:'draftLocal';
+const clockNow=()=>net?net.now():Date.now();
+const timed=()=>playing(s)&&Number.isFinite(deadline(s));
+const expired=()=>timed()&&remaining(s,clockNow())===0;
+let timer,closingRevision='',fallbackAt=0;
+function tick(){
+  clearTimeout(timer);
+  if(!timed())return;
+  const ms=remaining(s,clockNow());
+  const display=$('#clock');
+  if(display){
+    const value=clockText(ms);
+    if(display.textContent!==value)display.textContent=value;
+    display.parentElement.classList.toggle('urgent',ms<=30000);
+  }
+  if(!ms){
+    if(!$('#timeup')){
+      modal.close();
+      reveal=false;
+      render();
+    }
+    closeOnTimeout();
+  }
+  if(timed())timer=setTimeout(tick,ms?(ms%1000||1000):350);
+}
+async function closeOnTimeout(){
+  if(closingRevision===s.rev)return;
+  const word=giving()?draft?.word:null;
+  // Somente o anfitrião inicia o encerramento online. O autor devolve
+  // a resposta. Se ele estiver desconectado, a sala avança mesmo assim.
+  if(!isHost()&&!(outOfTime(s)&&word))return;
+  if(!word&&outOfTime(s)&&clockNow()<fallbackAt)return;
+  const revision=s.rev;
+  closingRevision=revision;
+  try{
+    await change(finishTimeout(s,word));
+  }catch(e){
+    if(s?.rev===revision)error(e);
+  }finally{
+    if(closingRevision===revision)closingRevision='';
+  }
+}
 function notice(t){
   const el=$('#toast');el.hidden=false;el.textContent=t;clearTimeout(toastTimer);
   toastTimer=setTimeout(()=>el.hidden=true,4400);
@@ -41,8 +82,9 @@ function dialog(title,body){
 function help(){
   dialog('Como jogar',`<ol>
   <li><b>Reúna de 2 a 6 pessoas.</b> Usem o mesmo aparelho ou compartilhem um código de sala. Cada volta dá a todos uma vez de escolher dicas.</li>
-  <li><b>Veja a palavra em segredo.</b> Você pode trocar o sorteio uma vez. Escolha de 1 a 5 símbolos em qualquer ordem. Toque de novo para remover. Use as setas para ver mais símbolos.</li>
-  <li><b>Passe a vez.</b> Depois de enviar as dicas, os demais digitam um palpite por vez, na ordem da lista. É possível passar. A rodada termina no primeiro acerto ou quando acabam as tentativas.</li>
+  <li><b>Vocês têm 5 minutos por rodada.</b> O tempo começa ao abrir a rodada. Quanto mais rápido você enviar as dicas, mais tempo os outros terão para adivinhar.</li>
+  <li><b>Veja a palavra em segredo.</b> Você pode trocar o sorteio uma vez. Escolha de 1 a 5 símbolos em qualquer ordem. Toque de novo para remover. Cada aba mostra os 18 símbolos de uma vez.</li>
+  <li><b>Passe a vez.</b> Depois de enviar as dicas, os demais digitam um palpite por vez, na ordem da lista. É possível passar. A rodada termina no primeiro acerto, quando acabam as tentativas ou quando o relógio chega a zero.</li>
   <li><b>Some os pontos.</b> Quem acerta ganha 2 pontos e quem deu as dicas ganha 1. Sem acerto, ninguém pontua. Em caso de empate, a vitória é compartilhada.</li></ol>
   <div class="example">🐾 🏊 🔺 🔵 🌊<small>Animal, nadar, pontudo, azul e água</small><b>Uma possibilidade é “tubarão”.</b></div>
   <p>Valem respostas sem acento e algumas variações de nomes e títulos. Na sala online, mantenha o jogo aberto para que seu aparelho confira os palpites quando você der as dicas.</p>${button('close','Entendi')}`);
@@ -55,6 +97,7 @@ function content(html,cls='panel',top=true){
   if(top)window.scrollTo(0,0);
 }
 function home(){
+  clearTimeout(timer);
   screen='home';s=null;draft=null;reveal=false;room=null;
   const resume=read('online');
   const mode=(a,i,title,sub,c)=>button(a,`<span class="badge">${svg(i)}</span><span><strong>${title}</strong><small>${sub}</small></span>${svg('arrow')}`,'mode '+c);
@@ -84,7 +127,7 @@ function setup(type,keep=false){
     `<div class="divider"></div>${options('cycles','Voltas por partida',4)}${options('tries','Palpites por pessoa',3)}
     <label class="row opt">Mostrar categoria da palavra<input type="checkbox" id="show" ${settings.show?'checked':''}></label>
     ${button('categories',svg('stack')+`<b>Categorias</b><small>${settings.cats.length} de ${categories.length}</small>`+svg('arrow'),'select')}
-    <p class="note">${local?settings.cycles*names.length+' rodadas. ':''}Cada pessoa dá as dicas ${settings.cycles===1?'uma vez':settings.cycles+' vezes'}.</p>`}
+    <p class="note">${local?settings.cycles*names.length+' rodadas. ':''}${settings.cycles===1?'Cada pessoa dá dicas uma vez.':'Cada pessoa dá dicas '+settings.cycles+' vezes.'}<br><b>5 minutos</b> por rodada para dicas e palpites.</p>`}
     ${go('start',local?'Começar partida':join?'Entrar na sala':'Criar sala')}<div id="status" role="status"></div>`,'panel setup',!keep);
 }
 function catDialog(){
@@ -101,7 +144,7 @@ function lobby(){
   const players=seats.filter(k=>room.players[k]);
   content(`<p class="eyebrow">Código da sala</p>
     <div class="row code"><strong>${net.code}</strong>${button('invite',svg('share')+'Convidar','light')}</div>
-    <p class="note">${players.length} de 6 jogadores · ${unit(room.options.cycles,'volta')} · ${unit(room.options.tries,'palpite')} por pessoa</p>
+    <p class="note">${players.length} de 6 jogadores · ${unit(room.options.cycles,'volta')} · ${unit(room.options.tries,'palpite')} por pessoa<br>5 minutos por rodada para dicas e palpites</p>
     <div class="fields">${players.map((k,i)=>{
       const p=room.players[k];
       return `<div class="field">${avatar(i)}<b>${esc(p.name)}${net.uid===p.uid?' (você)':''}</b>${k==='a'?'<small>Anfitrião</small>':isHost()?button('kick',svg('close'),'plain',`data-key="${k}" aria-label="Remover jogador"`):''}</div>`
@@ -137,17 +180,25 @@ function disconnect(){
 function newDraft(old){
   const word=draw(words,s,old?.word.palavra);
   draft={key:s.key,word,chosen:[],swapped:!!old};
-  tab=page=0;store(secretKey(),draft);
+  tab=0;store(secretKey(),draft);
 }
 async function change(next){
   if(net)return net.change(s,next);
   store('local',next);receive(next);
 }
 function receive(next){
+  // Uma partida local salva pela versão anterior ganha seu primeiro relógio ao retomar.
+  if(!net&&playing(next)&&!Number.isFinite(deadline(next))){
+    const saved=read(secretKey());
+    const key=roundKey(clockNow());
+    if(saved?.key===next.key)store(secretKey(),{...saved,key});
+    next={...next,key};store('local',next);
+  }
+  if(playing(next)&&outOfTime(next)&&s?.rev!==next.rev)fallbackAt=clockNow()+3000;
   const different=s?.key!==next.key;
   screen='game';s=next;
   if(different){
-    reveal=false;tab=page=0;draft=null;
+    reveal=false;tab=0;draft=null;
     if(giving()){
       const saved=read(secretKey());
       if(saved?.key===s.key)draft=saved;
@@ -155,13 +206,15 @@ function receive(next){
     }
   }
   if(giving()&&s.stage==='choose'&&!draft)newDraft();
-  if(s.stage!=='choose')reveal=false;
+  if(s.stage!=='choose'||expired())reveal=false;
   if(s.stage==='result'||s.stage==='final'){store(secretKey(),null);draft=null}
-  if(modal.open&&!modal.querySelector('ol'))modal.close();
+  if(modal.open&&(expired()||!modal.querySelector('ol')))modal.close();
   render();
-  if(s.pending&&giving()&&draft&&checking!==s.rev)checkGuess();
+  tick();
+  if(!expired()&&s.pending&&giving()&&draft&&checking!==s.rev)checkGuess();
 }
 async function checkGuess(){
+  if(expired())return tick();
   const revision=s.rev;checking=revision;
   try{await change(evaluate(s,draft.word,s.pending.text))}
   catch(e){if(s?.rev===revision){error(e);checking='';render()}}
@@ -170,28 +223,30 @@ async function checkGuess(){
 const who=i=>esc(s.names[i]);
 function topbar(){
   const i=ownerIndex(s);
-  return `<div class="row progress"><span>Rodada ${s.round+1} de ${total(s)}</span>${button('score','Placar','light mini')}</div>
+  const ms=timed()?remaining(s,clockNow()):null;
+  const clock=ms===null?'':`<div class="clock${ms<=30000?' urgent':''}" role="timer" aria-label="Tempo restante da rodada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13.5" r="8.5"/><path d="M10 2h4m-2 3V2m0 7v5l3 1M19 7l1.5-1.5"/></svg><span id="clock">${clockText(ms)}</span></div>`;
+  return `<div class="row progress"><span>Rodada ${s.round+1} de ${total(s)}</span>${clock}${button('score','Placar','light mini')}</div>
     <div class="track"><div style="width:${100*(s.round+1)/total(s)}%"></div></div>
     <div class="row start giver">${avatar(i)}<b>${who(i)}</b> dá as dicas</div>`;
 }
+const symbolLabel=item=>item.label==='Transparente'?'Transpa&shy;rente':item.label;
 function tiles(chosen,edit=false){
   return `<div class="tiles ${edit?'editing':''}">${Array.from({length:edit?5:chosen.length},(_,i)=>{
     const item=icons[chosen[i]];
     if(!item)return `<div class="empty">${i+1}</div>`;
-    const tile=`<span class="emoji">${item.emoji}</span><small>${item.label}</small>`;
+    const tile=`<span class="emoji">${item.emoji}</span><small>${symbolLabel(item)}</small>`;
     return edit?button('pick',tile,'tile',`data-i="${item.id}" aria-label="Remover ${item.label}"`):`<div class="tile">${tile}</div>`;
   }).join('')}</div>`;
 }
 function picker(){
   const {word,chosen,swapped}=draft;
   const g=groups[tab];
-  return `<section class="secret row"><div><small>${esc(word.cat)} · Só você vê</small><h2>${esc(word.palavra)}</h2></div>
+  return `<div class="hand"><section class="secret row"><div><small>${esc(word.cat)} · Só você vê</small><h2>${esc(word.palavra)}</h2></div>
   ${swapped?'':button('swap',svg('refresh')+'Trocar','light mini','title="Uma troca por rodada"')}</section>
-  <div class="row"><b>Suas dicas</b><small>${chosen.length} de 5</small></div>
-  ${tiles(chosen,true)}
-  <div class="tabs">${groups.map((t,i)=>button('tab',t.label,'',`data-i="${i}" aria-pressed="${i===tab}"`)).join('')}</div>
-  <div class="row pager"><b>${g.title}</b>${button('more',`${page?'Voltar':'Mais'} (${page+1}/2) ${svg(page?'back':'arrow')}`,'link')}</div>
-  <div class="grid">${g.items.slice(page*9,page*9+9).map(item=>button('pick',`<span class="emoji">${item.emoji}</span>${item.label}`,'symbol',`data-i="${item.id}" aria-pressed="${chosen.includes(item.id)}"`)).join('')}</div>
+  <div class="row pickCount"><b>Suas dicas</b><small>${chosen.length} de 5</small></div>
+  ${tiles(chosen,true)}</div>
+  <div class="palette"><div class="tabs">${groups.map((t,i)=>button('tab',t.label,'',`data-i="${i}" aria-pressed="${i===tab}"`)).join('')}</div>
+  <div class="grid" role="group" aria-label="${g.title}">${g.items.map(item=>button('pick',`<span aria-hidden="true" class="emoji">${item.emoji}</span><span class="caption">${symbolLabel(item)}</span>`,'symbol',`data-i="${item.id}" aria-label="${item.label}" title="${item.label}" aria-pressed="${chosen.includes(item.id)}"`)).join('')}</div></div>
   ${go('publish',net?'Enviar dicas':'Ocultar palavra e jogar',chosen.length?'':'disabled')}`;
 }
 function historyList(){
@@ -212,10 +267,12 @@ function guesses(){
 const score=()=>`<div class="ranking">${s.scores.map((n,i)=>({n,i})).sort((a,b)=>b.n-a.n).map(({n,i})=>`<div class="field">${avatar(i)}<b>${who(i)}</b><strong>${n} pt${n===1?'':'s'}</strong></div>`).join('')}</div>`;
 function result(){
   const last=s.round+1>=total(s);
-  return `<div class="center"><p class="eyebrow">${esc(s.category||'Rodada pulada')}</p>
+  const timeout=outOfTime(s);
+  return `<div class="center">${timeout?'<b class="timeoutLabel">Tempo esgotado</b>':''}
+    <p class="eyebrow">${esc(s.category||(timeout?'Fim da rodada':'Rodada pulada'))}</p>
     <h2 class="answer">${esc(s.answer||'Sem resposta')}</h2>
     ${s.clues?tiles(s.clues):''}
-    <p>${s.winner>=0?`<b>${who(s.winner)} acertou!</b> +2 pontos<br>${who(ownerIndex(s))} ganhou 1 ponto pelas dicas.`:s.answer?'Ninguém acertou desta vez.':'Ninguém pontuou nesta rodada.'}</p></div>
+    <p>${timeout?'Ninguém pontuou nesta rodada.':s.winner>=0?`<b>${who(s.winner)} acertou!</b> +2 pontos<br>${who(ownerIndex(s))} ganhou 1 ponto pelas dicas.`:s.answer?'Ninguém acertou desta vez.':'Ninguém pontuou nesta rodada.'}</p></div>
     ${isHost()?go('next',last?'Ver resultado final':'Próxima rodada'):'<p class="note">Aguardando o anfitrião continuar…</p>'}
     ${historyList()}${score()}`;
 }
@@ -230,9 +287,12 @@ function final(){
 }
 function render(keep=false){
   let html='';
+  if(expired()){
+    return content(topbar()+'<div class="center" id="timeup" role="status"><h2>Tempo esgotado</h2><p>Encerrando a rodada…</p></div>','panel board');
+  }
   if(s.stage==='choose'){
     if(!giving())html=`<div class="center"><img src="cartas.svg" class="smallart" alt=""><h2>${who(ownerIndex(s))} está escolhendo as dicas…</h2><p>Você verá os símbolos assim que estiverem prontos.</p></div>`;
-    else if(!reveal)html=`<div class="center"><div class="bigemoji">🤫</div><p class="eyebrow">Palavra secreta</p><h2>${net?'Sua vez, '+who(ownerIndex(s))+'!':'Passe para '+who(ownerIndex(s))}</h2><p>Confira se só você está olhando para a tela.</p></div>${go('reveal','Ver minha palavra')}`;
+    else if(!reveal)html=`<div class="center"><div class="bigemoji">🤫</div><p class="eyebrow">Palavra secreta</p><h2>${net?'Sua vez, '+who(ownerIndex(s))+'!':'Passe para '+who(ownerIndex(s))}</h2><p>Confira se só você está olhando para a tela.${timed()?'<br>O tempo já está contando.':''}</p></div>${go('reveal','Ver minha palavra')}`;
     else html=picker();
   }
   if(s.stage==='guess')html=guesses();
@@ -241,6 +301,7 @@ function render(keep=false){
   content(s.stage==='final'?final():topbar()+html+skip,'panel board'+(reveal?' choosing':''),!keep);
 }
 async function submitGuess(text){
+  if(expired())return tick();
   if(s?.stage!=='guess'||s.pending||(net&&s.turn!==net.uid))return;
   if(text&&!norm(text))throw Error('Digite uma palavra ou passe a vez.');
   if(net)await net.submit(s,text);
@@ -253,6 +314,7 @@ async function busyAction(f){
   finally{busy=false;app.removeAttribute('aria-busy')}
 }
 async function action(a,i,k){
+  if(expired()&&!['help','score','close','exit','quit'].includes(a))return tick();
   switch(a){
     case 'help':return help();
     case 'close':return modal.close();
@@ -307,11 +369,10 @@ async function action(a,i,k){
       const ps=seats.map(key=>room.players[key]).filter(Boolean);
       if(ps.length<2||!isHost())return;
       if(new Set(ps.map(p=>norm(p.name))).size!==ps.length)throw Error('Há nomes repetidos na sala.');
-      return change(start(ps.map(p=>p.name),ps.map(p=>p.uid),room.options));
+      return change(start(ps.map(p=>p.name),ps.map(p=>p.uid),room.options,clockNow()));
     }
     case 'reveal':reveal=true;return render();
-    case 'tab':tab=i;page=0;return render(true);
-    case 'more':page=1-page;return render(true);
+    case 'tab':tab=i;return render(true);
     case 'pick':{
       const arr=draft.chosen;
       if(arr.includes(i))arr.splice(arr.indexOf(i),1);
@@ -330,8 +391,8 @@ async function action(a,i,k){
       modal.close();const next={...s,rev:randomId(),stage:'result',category:'',winner:-1};
       delete next.pending;return change(next);
     }
-    case 'next':return change(s.round+1>=total(s)?{...s,stage:'final',rev:randomId()}:nextRound(s));
-    case 'rematch':return change(start(s.names,s.ids,{cycles:s.cycles,tries:s.tries,cats:s.cats,show:s.show}));
+    case 'next':return change(s.round+1>=total(s)?{...s,stage:'final',rev:randomId()}:nextRound(s,clockNow()));
+    case 'rematch':return change(start(s.names,s.ids,{cycles:s.cycles,tries:s.tries,cats:s.cats,show:s.show},clockNow()));
   }
 }
 document.addEventListener('click',e=>{
@@ -353,7 +414,9 @@ app.addEventListener('submit',e=>{
 });
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden&&reveal){reveal=false;render()}
+  if(!document.hidden)tick();
 });
+window.addEventListener('pageshow',tick);
 async function boot(){
   try{
     const data=window.PICTO_WORDS||await fetch('./palavras.json').then(r=>r.json());

@@ -41,9 +41,11 @@ async function connect(name,requested,settings){
       }
     }
   }
-  let off=()=>{},offStatus=()=>{};
-  return {uid,code,
+  let off=()=>{},offStatus=()=>{},offClock=()=>{},offset=0;
+  const now=()=>Date.now()+offset;
+  return {uid,code,now,
     watch(onRoom,onClose,onStatus){
+      offClock=D.onValue(D.ref(db,'.info/serverTimeOffset'),s=>{offset=s.val()||0});
       offStatus=D.onValue(D.ref(db,'.info/connected'),s=>onStatus(!!s.val()));
       off=D.onValue(ref(),s=>{
         const r=s.val();
@@ -51,15 +53,19 @@ async function connect(name,requested,settings){
         onRoom(r);
       },onClose);
     },
-    stop(){off();offStatus()},
+    stop(){off();offStatus();offClock()},
     async change(prev,next){
       const res=await D.runTransaction(ref('game'),current=>{
         if((current?.rev||'')!==(prev?.rev||'')||!!current?.pending!==!!prev?.pending)return;
+        if(playing(current)&&current.key===next.key&&!outOfTime(next)&&remaining(current,now())===0)return;
         return next;
       },{applyLocally:false});
       if(!res.committed)throw Error('A rodada já mudou. Confira a tela.');
     },
-    submit(s,text){return D.set(ref('game/pending'),{rev:s.rev,text})},
+    submit(s,text){
+      if(!remaining(s,now()))throw Error('O tempo da rodada acabou.');
+      return D.set(ref('game/pending'),{rev:s.rev,text});
+    },
     remove(k){return D.remove(ref('players/'+k))},
     close(){return D.remove(ref())}
   };

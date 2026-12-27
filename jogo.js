@@ -10,6 +10,41 @@ const icons=groups.flatMap(g=>g.items);
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/^(o|a|os|as|the)\s+/,'').replace(/[^a-z0-9]/g,'');
 const match=(w,guess)=>!!norm(guess)&&[w.palavra,...(w.aceita||[])].some(a=>norm(a)===norm(guess));
 const randomId=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),x=>x.toString(16).padStart(2,'0')).join('');
+// O identificador da rodada inclui o instante de início e cabe nos 20 caracteres
+// aceitos pelas salas existentes. Cada revisão continua tendo um ID próprio.
+const ROUND_MS=5*60*1000;
+const roundKey=now=>'T'+Math.floor(now).toString(36)+'-'+randomId().slice(0,10);
+function deadline(state){
+  const stamp=/^T([0-9a-z]+)-/.exec(state.key);
+  return stamp?parseInt(stamp[1],36)+ROUND_MS:Infinity;
+}
+const playing=state=>state?.stage==='choose'||state?.stage==='guess';
+const outOfTime=state=>state.rev.startsWith('fim-');
+function remaining(state,now){
+  if(outOfTime(state))return 0;
+  return Math.max(0,Math.min(ROUND_MS,deadline(state)-now));
+}
+function clockText(ms){
+  const secs=Math.ceil(ms/1000);
+  return [Math.floor(secs/60),secs%60].map(n=>String(n).padStart(2,'0')).join(':');
+}
+function finishTimeout(state,word){
+  const rev='fim-'+randomId().slice(0,16);
+  // Só o aparelho que sorteou a palavra pode revelá-la. Se for outro
+  // jogador, o anfitrião envia um pedido de encerramento pelo canal de
+  // conferência. Esse pedido nunca entra no histórico nem vale pontos.
+  if(!word&&!outOfTime(state)){
+    return {...state,stage:'guess',rev,pending:{rev,text:''}};
+  }
+  const next={...state,rev,stage:'result',winner:-1};
+  delete next.pending;
+  if(word){
+    next.answer=word.palavra;
+    next.category=word.cat;
+    next.used=[...list(state.used),word.palavra];
+  }
+  return next;
+}
 const list=x=>Object.values(x||{});
 const total=s=>s.names.length*s.cycles;
 const ownerIndex=s=>s.round%s.names.length;
@@ -20,13 +55,13 @@ function draw(words,s,previous=''){
   const options=unused.length?unused:pool;
   return options[Math.floor(Math.random()*options.length)];
 }
-function start(names,ids,settings){
-  return nextRound({names,ids,...settings,round:-1,scores:names.map(()=>0)});
+function start(names,ids,settings,now=Date.now()){
+  return nextRound({names,ids,...settings,round:-1,scores:names.map(()=>0)},now);
 }
-function nextRound(s){
+function nextRound(s,now=Date.now()){
   const {names,ids,cycles,tries,cats,show,scores}=s;
   const round=s.round+1;
-  return {names,ids,cycles,tries,cats,show,scores,round,used:list(s.used),key:randomId(),stage:'choose',giver:ids[round%names.length],rev:randomId()};
+  return {names,ids,cycles,tries,cats,show,scores,round,used:list(s.used),key:roundKey(now),stage:'choose',giver:ids[round%names.length],rev:randomId()};
 }
 function publish(s,chosen,word){
   if(s.stage!=='choose'||!chosen.length||chosen.length>5||new Set(chosen).size!==chosen.length||chosen.some(i=>!icons[i]))throw Error('Escolha de 1 a 5 símbolos.');

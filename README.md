@@ -6,7 +6,7 @@ Jogo de adivinhação em português brasileiro para 2 a 6 pessoas. Cada rodada t
 
 1. Extraia o ZIP. Envie os arquivos extraídos para a raiz do seu repositório. Confira se o arquivo `index.html` aparece diretamente na raiz, ao lado de `palavras.json`.
 2. Em **Settings → Pages → Build and deployment**, escolha **Deploy from a branch**, a branch que recebeu os arquivos (geralmente **main**) e a pasta **/(root)**. Clique em **Save**.
-3. Quando o GitHub concluir a publicação, abra o endereço mostrado em **Pages**. Se o seu repositório for chamado `picto`, por exemplo, o endereço será [opaulofelipe.github.io/picto/](https://opaulofelipe.github.io/picto/).
+3. Acesse o [Pictô no GitHub Pages](https://opaulofelipe.github.io/imaginando/).
 4. Escolha **No mesmo aparelho** para jogar imediatamente. Para jogar com aparelhos diferentes, faça a configuração abaixo.
 
 O site lê o JSON por HTTP. Para testar a pasta antes da publicação, abra um terminal nela, execute `python3 -m http.server 8000 --bind 127.0.0.1` e acesse [localhost](http://127.0.0.1:8000/). Para jogar sem servidor, use o HTML avulso que acompanha a entrega. Ele já inclui uma cópia do banco.
@@ -27,16 +27,20 @@ O ZIP pode ser enviado por inteiro após a extração. Os arquivos de instruçõ
 
 ## Jogar
 
+**Cada rodada tem 5 minutos no total.** O relógio começa ao abrir a rodada, antes de revelar a palavra. Se a escolha das dicas levar 1 minuto e 20 segundos, sobrarão 3 minutos e 40 segundos para os palpites. Trocar de palavra, abrir o placar, sair da aba ou recarregar a partida não reinicia a contagem.
+
+Nos últimos 30 segundos, o relógio muda de cor. Ao chegar a zero, o jogo encerra a rodada sem pontos e mostra a resposta se o aparelho que sorteou a palavra estiver disponível. A próxima rodada recebe cinco minutos completos.
+
 - Escolha o número de voltas (1 a 4) e de palpites por pessoa em cada rodada (1 a 3). O padrão é duas voltas e dois palpites. Cada participante dá dicas uma vez por volta.
 - Escolha as categorias do sorteio. Desative **Mostrar categoria da palavra** para aumentar a dificuldade.
 - Quem dá as dicas toca em **Ver minha palavra**. Pode trocar a palavra uma vez antes de enviar os símbolos. A troca limpa as dicas selecionadas.
-- Use as abas **Tipo**, **Ação**, **Traço**, **Cor** e **Tema**. Cada uma tem duas grades de 3 × 3. Toque em **Mais** para abrir a segunda grade. Combine até cinco símbolos, inclusive da mesma aba. Para retirar uma dica, toque nela novamente.
-- Os palpites começam pela pessoa seguinte a quem deu as dicas. Cada participante pode chutar ou passar. Se todos errarem e ainda houver tentativas, a ordem recomeça. O primeiro acerto encerra a rodada.
+- Use as abas **Tipo**, **Ação**, **Traço**, **Cor** e **Tema**. Cada aba mostra seus 18 símbolos juntos. O jogo adapta a grade à largura da tela e aceita o celular em pé ou deitado. Combine até cinco símbolos, inclusive da mesma aba. Para retirar uma dica, toque nela novamente.
+- Os palpites começam pela pessoa seguinte a quem deu as dicas. Cada participante pode chutar ou passar. Se todos errarem e ainda houver tentativas, a ordem recomeça. A rodada também termina no primeiro acerto ou quando se esgotam os palpites.
 - Quem acerta ganha 2 pontos e quem deu as dicas ganha 1. Se ninguém acertar, ninguém pontua. No fim, vence a maior pontuação. Em caso de empate, os líderes dividem a vitória.
 
 ## Retomar e encerrar
 
-O navegador guarda o progresso local. Após uma atualização da página, use **Retomar partida local** ou **Voltar à sala**. Em salas online, mantenha o mesmo aparelho, navegador e perfil. A palavra fica no aparelho de quem dá as dicas até a revelação. Esse aparelho verifica os palpites automaticamente e precisa permanecer conectado, com a página aberta. Se ele perder os dados locais, o anfitrião pode **Pular rodada**. Não há cronômetro.
+O navegador guarda o progresso local. Após uma atualização da página, use **Retomar partida local** ou **Voltar à sala**. Em salas online, mantenha o mesmo aparelho, navegador e perfil. A palavra fica no aparelho de quem dá as dicas até a revelação. Esse aparelho verifica os palpites automaticamente e precisa permanecer conectado, com a página aberta. Se ele perder os dados locais, o anfitrião pode **Pular rodada**. O anfitrião deve permanecer conectado para confirmar o fim da rodada. Com o bloco de regras do Pictô já publicado, o relógio funciona sem trocar as regras. Todos devem recarregar o site para usar a mesma versão. Rodadas online abertas pela versão antiga recebem o cronômetro a partir da rodada seguinte, quando o anfitrião já estiver usando a versão atualizada.
 
 O anfitrião inicia a partida, avança as rodadas e oferece a revanche. Use **Sair** e confirme o encerramento para apagar a sala. Fechar a aba mantém a sala disponível para retorno. O jogo foi pensado para grupos de confiança. Usuários autenticados com o código conseguem ler a sala, e a arbitragem ocorre nos navegadores. Use apelidos e compartilhe o código apenas com os convidados.
 
