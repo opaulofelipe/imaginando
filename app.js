@@ -246,7 +246,7 @@ function picker(){
   <div class="row pickCount"><b>Suas dicas</b><small>${chosen.length} de 5</small></div>
   ${tiles(chosen,true)}</div>
   <div class="palette"><div class="tabs">${groups.map((t,i)=>button('tab',t.label,'',`data-i="${i}" aria-pressed="${i===tab}"`)).join('')}</div>
-  <div class="grid" role="group" aria-label="${g.title}">${g.items.map(item=>button('pick',`<span aria-hidden="true" class="emoji">${item.emoji}</span><span class="caption">${symbolLabel(item)}</span>`,'symbol',`data-i="${item.id}" aria-label="${item.label}" title="${item.label}" aria-pressed="${chosen.includes(item.id)}"`)).join('')}</div></div>
+  <div class="grid" role="group" aria-label="${g.title}">${g.items.map(item=>button('pick',`<span aria-hidden="true" class="emoji">${item.emoji}</span><span class="caption">${symbolLabel(item)}</span>`,'symbol',`data-i="${item.id}" aria-label="${item.label}" title="${item.label}" aria-pressed="${chosen.includes(item.id)}" ${blockedClue(word,item.id)?'disabled aria-disabled="true"':''}`)).join('')}</div></div>
   ${go('publish',net?'Enviar dicas':'Ocultar palavra e jogar',chosen.length?'':'disabled')}`;
 }
 function historyList(){
@@ -374,6 +374,7 @@ async function action(a,i,k){
     case 'reveal':reveal=true;return render();
     case 'tab':tab=i;return render(true);
     case 'pick':{
+      if(blockedClue(draft.word,i))return;
       const arr=draft.chosen;
       if(arr.includes(i))arr.splice(arr.indexOf(i),1);
       else if(arr.length<5)arr.push(i);
