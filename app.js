@@ -26,6 +26,7 @@ const secretKey=()=>net?'draft'+net.code:'draftLocal';
 const clockNow=()=>net?net.now():Date.now();
 const timed=()=>playing(s)&&Number.isFinite(deadline(s));
 const expired=()=>timed()&&remaining(s,clockNow())===0;
+const urgentMs=()=>s?.stage==='guess'?15000:30000;
 let timer,closingRevision='',fallbackAt=0;
 function tick(){
   clearTimeout(timer);
@@ -35,7 +36,7 @@ function tick(){
   if(display){
     const value=clockText(ms);
     if(display.textContent!==value)display.textContent=value;
-    display.parentElement.classList.toggle('urgent',ms<=30000);
+    display.parentElement.classList.toggle('urgent',ms<=urgentMs());
   }
   if(!ms){
     if(!$('#timeup')){
@@ -57,7 +58,10 @@ async function closeOnTimeout(){
   const revision=s.rev;
   closingRevision=revision;
   try{
-    await change(finishTimeout(s,word));
+    const next=s.stage==='guess'&&!outOfTime(s)&&hasMoreTurns(s)
+      ?timeoutTurn(s,clockNow())
+      :finishTimeout(s,word);
+    await change(next);
   }catch(e){
     if(s?.rev===revision)error(e);
   }finally{
@@ -82,9 +86,9 @@ function dialog(title,body){
 function help(){
   dialog('Como jogar',`<ol>
   <li><b>Reúna de 2 a 6 pessoas.</b> Usem o mesmo aparelho ou compartilhem um código de sala. Cada volta dá a todos uma vez de escolher dicas.</li>
-  <li><b>3 minutos para dicas e 3 minutos para palpites.</b> O primeiro relógio começa ao abrir a rodada. Depois de enviar as dicas, o tempo pausa até quem vai responder tocar em <b>Começar</b>.</li>
+  <li><b>3 minutos para dicas e 1 minuto por palpite.</b> O primeiro relógio começa ao abrir a rodada. Depois de enviar as dicas, o tempo pausa até quem vai responder tocar em <b>Começar</b>.</li>
   <li><b>Veja a palavra em segredo.</b> Você pode trocar o sorteio uma vez. Escolha de 1 a 5 símbolos em qualquer ordem. Toque de novo para remover. Cada aba mostra os 24 símbolos de uma vez.</li>
-  <li><b>Hora dos palpites.</b> Depois de tocar em <b>Começar</b>, os demais têm 3 minutos para chutar (3 palpites por pessoa no padrão), na ordem da lista. É possível passar. A rodada termina no primeiro acerto, quando acabam as tentativas ou quando o relógio chega a zero.</li>
+  <li><b>Hora dos palpites.</b> Depois de tocar em <b>Começar</b>, cada jogador tem 1 minuto na sua vez para chutar ou passar (3 palpites por pessoa no padrão). Se o minuto acabar, a vez passa para o próximo. A rodada termina no primeiro acerto ou quando acabam as tentativas.</li>
   <li><b>Some os pontos.</b> Quem acerta ganha 2 pontos e quem deu as dicas ganha 1. Sem acerto, ninguém pontua. Em caso de empate, a vitória é compartilhada.</li></ol>
   <div class="example">🐾 🏊 🔺 🔵 🌊<small>Animal, nadar, pontudo, azul e água</small><b>Uma possibilidade é “tubarão”.</b></div>
   <p>Valem respostas sem acento e algumas variações de nomes e títulos. Na sala online, mantenha o jogo aberto para que seu aparelho confira os palpites quando você der as dicas.</p>${button('close','Entendi')}`);
@@ -127,7 +131,7 @@ function setup(type,keep=false){
     `<div class="divider"></div>${options('cycles','Voltas por partida',4)}${options('tries','Palpites por pessoa',3)}
     <label class="row opt">Mostrar categoria da palavra<input type="checkbox" id="show" ${settings.show?'checked':''}></label>
     ${button('categories',svg('stack')+`<b>Categorias</b><small>${settings.cats.length} de ${categories.length}</small>`+svg('arrow'),'select')}
-    <p class="note">${local?settings.cycles*names.length+' rodadas. ':''}${settings.cycles===1?'Cada pessoa dá dicas uma vez.':'Cada pessoa dá dicas '+settings.cycles+' vezes.'}<br><b>3 minutos</b> para dicas + <b>3 minutos</b> para palpites.</p>`}
+    <p class="note">${local?settings.cycles*names.length+' rodadas. ':''}${settings.cycles===1?'Cada pessoa dá dicas uma vez.':'Cada pessoa dá dicas '+settings.cycles+' vezes.'}<br><b>3 minutos</b> para dicas + <b>1 minuto</b> por palpite.</p>`}
     ${go('start',local?'Começar partida':join?'Entrar na sala':'Criar sala')}<div id="status" role="status"></div>`,'panel setup',!keep);
 }
 function catDialog(){
@@ -144,7 +148,7 @@ function lobby(){
   const players=seats.filter(k=>room.players[k]);
   content(`<p class="eyebrow">Código da sala</p>
     <div class="row code"><strong>${net.code}</strong>${button('invite',svg('share')+'Convidar','light')}</div>
-    <p class="note">${players.length} de 6 jogadores · ${unit(room.options.cycles,'volta')} · ${unit(room.options.tries,'palpite')} por pessoa<br>3 minutos para dicas + 3 minutos para palpites</p>
+    <p class="note">${players.length} de 6 jogadores · ${unit(room.options.cycles,'volta')} · ${unit(room.options.tries,'palpite')} por pessoa<br>3 minutos para dicas + 1 minuto por palpite</p>
     <div class="fields">${players.map((k,i)=>{
       const p=room.players[k];
       return `<div class="field">${avatar(i)}<b>${esc(p.name)}${net.uid===p.uid?' (você)':''}</b>${k==='a'?'<small>Anfitrião</small>':isHost()?button('kick',svg('close'),'plain',`data-key="${k}" aria-label="Remover jogador"`):''}</div>`
@@ -216,7 +220,7 @@ function receive(next){
 async function checkGuess(){
   if(expired())return tick();
   const revision=s.rev;checking=revision;
-  try{await change(waitingToStart(s)?beginGuessing(s,clockNow()):evaluate(s,draft.word,s.pending.text))}
+  try{await change(waitingToStart(s)?beginGuessing(s,clockNow()):evaluate(s,draft.word,s.pending.text,clockNow()))}
   catch(e){if(s?.rev===revision){error(e);checking='';render()}}
   finally{if(checking===revision)checking=''}
 }
@@ -225,7 +229,7 @@ function topbar(){
   const i=ownerIndex(s);
   const paused=waitingToStart(s);
   const ms=timed()||paused?remaining(s,clockNow()):null;
-  const clock=ms===null?'':`<div class="clock${paused?' paused':ms<=30000?' urgent':''}" role="timer" aria-label="${paused?'Tempo pronto para iniciar':s.stage==='choose'?'Tempo para escolher as dicas':'Tempo para os palpites'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13.5" r="8.5"/><path d="M10 2h4m-2 3V2m0 7v5l3 1M19 7l1.5-1.5"/></svg><span id="clock">${clockText(ms)}</span></div>`;
+  const clock=ms===null?'':`<div class="clock${paused?' paused':ms<=urgentMs()?' urgent':''}" role="timer" aria-label="${paused?'Tempo pronto para iniciar':s.stage==='choose'?'Tempo para escolher as dicas':'Tempo para o palpite'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13.5" r="8.5"/><path d="M10 2h4m-2 3V2m0 7v5l3 1M19 7l1.5-1.5"/></svg><span id="clock">${clockText(ms)}</span></div>`;
   return `<div class="row progress"><span>Rodada ${s.round+1} de ${total(s)}</span>${clock}${button('score','Placar','light mini')}</div>
     <div class="track"><div style="width:${100*(s.round+1)/total(s)}%"></div></div>
     <div class="row start giver">${avatar(i)}<b>${who(i)}</b> dá as dicas</div>`;
@@ -259,7 +263,7 @@ function guesses(){
   if(waitingToStart(s)){
     return `<section class="center"><div class="bigemoji">⏱️</div><p class="eyebrow">Dicas prontas</p>
       <h2>${!net?'Passe para '+who(i):mine?'Sua vez, '+who(i)+'!':'Aguardando '+who(i)+' começar…'}</h2>
-      <p>${!net?`${who(ownerIndex(s))} escolheu ${unit(s.clues.length,'dica')}. Toque em começar para ver os símbolos e iniciar os <b>3 minutos</b> (${unit(s.tries,'palpite')} por pessoa).`:mine?`${who(ownerIndex(s))} enviou ${unit(s.clues.length,'dica')}. Toque em começar para ver os símbolos e iniciar os <b>3 minutos</b> (${unit(s.tries,'palpite')} por pessoa).`:`Os símbolos aparecerão assim que ${who(i)} iniciar os <b>3 minutos</b> de palpites.`}</p>
+      <p>${!net?`${who(ownerIndex(s))} escolheu ${unit(s.clues.length,'dica')}. Toque em começar para ver os símbolos — cada jogador terá <b>1 minuto</b> por palpite (${unit(s.tries,'palpite')} por pessoa).`:mine?`${who(ownerIndex(s))} enviou ${unit(s.clues.length,'dica')}. Toque em começar para ver os símbolos — cada jogador terá <b>1 minuto</b> por palpite (${unit(s.tries,'palpite')} por pessoa).`:`Os símbolos aparecerão assim que ${who(i)} iniciar os palpites (<b>1 minuto</b> por vez).`}</p>
       ${pending?`<p>Iniciando os palpites…</p>${giving()?button('retry','Iniciar agora','link'):''}`:mine?go('beginGuess','Começar'):'<div class="waiting">Aguardando começar…</div>'}
       ${net&&giving()?`<p>${draft?'Sua palavra é <b>'+esc(draft.word.palavra)+'</b>. Mantenha o jogo aberto.':'Palavra indisponível neste aparelho. Peça ao anfitrião para pular a rodada.'}</p>`:''}
       </section>`;
@@ -297,7 +301,8 @@ function final(){
 function render(keep=false){
   let html='';
   if(expired()){
-    return content(topbar()+'<div class="center" id="timeup" role="status"><h2>Tempo esgotado</h2><p>Encerrando a rodada…</p></div>','panel board');
+    const nextTurn=s.stage==='guess'&&!outOfTime(s)&&hasMoreTurns(s);
+    return content(topbar()+`<div class="center" id="timeup" role="status"><h2>Tempo esgotado</h2><p>${nextTurn?'Passando a vez…':'Encerrando a rodada…'}</p></div>`,'panel board');
   }
   if(s.stage==='choose'){
     if(!giving())html=`<div class="center"><img src="cartas.svg" class="smallart" alt=""><h2>${who(ownerIndex(s))} está escolhendo as dicas…</h2><p>Você verá os símbolos assim que estiverem prontos.</p></div>`;
@@ -314,7 +319,7 @@ async function submitGuess(text){
   if(s?.stage!=='guess'||waitingToStart(s)||s.pending||(net&&s.turn!==net.uid))return;
   if(text&&!norm(text))throw Error('Digite uma palavra ou passe a vez.');
   if(net)await net.submit(s,text);
-  else await change(evaluate(s,draft.word,text));
+  else await change(evaluate(s,draft.word,text,clockNow()));
 }
 async function busyAction(f){
   if(busy)return;busy=true;

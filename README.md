@@ -27,9 +27,9 @@ O ZIP pode ser enviado por inteiro após a extração. Os arquivos de instruçõ
 
 ## Jogar
 
-**Cada rodada tem dois tempos de 3 minutos.** O primeiro relógio (3 minutos) começa ao abrir a rodada, para quem dá as dicas escolher os símbolos. Depois de enviar as dicas, o relógio fica pausado em 03:00 até quem vai responder tocar em **Começar** — aí os símbolos aparecem e começa a contagem de 3 minutos para os palpites. Trocar de palavra, abrir o placar, sair da aba ou recarregar a partida não reinicia a contagem em andamento.
+**3 minutos para escolher as dicas e 1 minuto por palpite.** O primeiro relógio (3 minutos) começa ao abrir a rodada, para quem dá as dicas escolher os símbolos. Depois de enviar as dicas, o relógio fica pausado em 01:00 até quem vai responder tocar em **Começar** — aí os símbolos aparecem e cada jogador tem 1 minuto na sua vez para chutar ou passar. Se o minuto acabar sem resposta, a vez passa para o próximo jogador com um novo minuto completo. Trocar de palavra, abrir o placar, sair da aba ou recarregar a partida não reinicia a contagem em andamento.
 
-Nos últimos 30 segundos de cada fase, o relógio muda de cor. Ao chegar a zero, o jogo encerra a rodada sem pontos e mostra a resposta se o aparelho que sorteou a palavra estiver disponível. A próxima rodada recebe novos tempos completos.
+Nos últimos 30 segundos da escolha (e nos últimos 15 segundos de cada palpite), o relógio muda de cor. Se o tempo de escolher as dicas ou o tempo do último palpite chegar a zero, o jogo encerra a rodada sem pontos e mostra a resposta se o aparelho que sorteou a palavra estiver disponível.
 
 - Escolha o número de voltas (1 a 4) e de palpites por pessoa em cada rodada (1 a 3). O padrão é duas voltas e três palpites. Cada participante dá dicas uma vez por volta.
 - Escolha as categorias do sorteio. Desative **Mostrar categoria da palavra** para aumentar a dificuldade.

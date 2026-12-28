@@ -57,13 +57,14 @@ async function connect(name,requested,settings){
     async change(prev,next){
       const res=await D.runTransaction(ref('game'),current=>{
         if((current?.rev||'')!==(prev?.rev||'')||!!current?.pending!==!!prev?.pending)return;
-        if(playing(current)&&current.key===next.key&&!outOfTime(next)&&remaining(current,now())===0)return;
+        const turnTimedOut=current?.stage==='guess'&&next?.stage==='guess'&&list(next.history).length===list(current.history).length+1&&list(next.history).at(-1)?.guess==='Tempo esgotado';
+        if(playing(current)&&current.key===next.key&&!outOfTime(next)&&!turnTimedOut&&remaining(current,now())===0)return;
         return next;
       },{applyLocally:false});
       if(!res.committed)throw Error('A rodada já mudou. Confira a tela.');
     },
     submit(s,text){
-      if(!remaining(s,now()))throw Error('O tempo da rodada acabou.');
+      if(!remaining(s,now()))throw Error('O tempo acabou.');
       return D.set(ref('game/pending'),{rev:s.rev,text});
     },
     remove(k){return D.remove(ref('players/'+k))},

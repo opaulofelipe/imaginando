@@ -35,14 +35,10 @@ const randomId=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),x=>x.to
 // 20 caracteres aceitos pelas salas existentes. O início dos palpites fica na
 // revisão (esp- enquanto aguarda começar, G<timestamp>- durante os palpites).
 const CHOOSE_MS=3*60*1000;
-const GUESS_MS=3*60*1000;
+const GUESS_MS=1*60*1000;
 const roundKey=now=>'T'+Math.floor(now).toString(36)+'-'+randomId().slice(0,10);
 const waitRev=()=>'esp-'+randomId().slice(0,16);
 const guessRev=now=>'G'+Math.floor(now).toString(36)+'-'+randomId().slice(0,9);
-function nextGuessRev(state){
-  const stamp=/^G([0-9a-z]+)-/.exec(state?.rev||'');
-  return stamp?'G'+stamp[1]+'-'+randomId().slice(0,9):randomId();
-}
 const waitingToStart=state=>state?.stage==='guess'&&!!state.rev?.startsWith('esp-');
 function deadline(state){
   if(!state)return Infinity;
@@ -92,6 +88,7 @@ const list=x=>Object.values(x||{});
 const total=s=>s.names.length*s.cycles;
 const ownerIndex=s=>s.round%s.names.length;
 const turnIndex=s=>(ownerIndex(s)+1+list(s.history).length%(s.names.length-1))%s.names.length;
+const hasMoreTurns=s=>list(s.history).length+1<s.tries*(s.names.length-1);
 function draw(words,s,previous=''){
   const pool=words.filter(w=>s.cats.includes(w.cat)&&w.palavra!==previous);
   const unused=pool.filter(w=>!list(s.used).includes(w.palavra));
@@ -116,11 +113,18 @@ function beginGuessing(s,now=Date.now()){
   delete next.pending;
   return next;
 }
-function evaluate(s,word,guess){
+function timeoutTurn(s,now=Date.now()){
+  const player=turnIndex(s),history=[...list(s.history),{player,guess:'Tempo esgotado'}];
+  const next={...s,history,rev:guessRev(now)};
+  delete next.pending;
+  next.turn=s.ids[turnIndex(next)];
+  return next;
+}
+function evaluate(s,word,guess,now=Date.now()){
   const player=turnIndex(s),history=[...list(s.history),{player,guess}];
   const hit=match(word,guess);
   const continuing=!hit&&history.length<s.tries*(s.names.length-1);
-  const next={...s,history,rev:continuing?nextGuessRev(s):randomId()};
+  const next={...s,history,rev:continuing?guessRev(now):randomId()};
   delete next.pending;
   if(continuing){
     next.turn=s.ids[turnIndex(next)];
