@@ -31,19 +31,41 @@ const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/
 const match=(w,guess)=>!!norm(guess)&&[w.palavra,...(w.aceita||[])].some(a=>norm(a)===norm(guess));
 const blockedClue=(word,id)=>!!icons[id]&&match(word,icons[id].label);
 const randomId=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),x=>x.toString(16).padStart(2,'0')).join('');
-// O identificador da rodada inclui o instante de início e cabe nos 20 caracteres
-// aceitos pelas salas existentes. Cada revisão continua tendo um ID próprio.
-const ROUND_MS=5*60*1000;
+// O identificador da rodada inclui o instante de início da escolha e cabe nos
+// 20 caracteres aceitos pelas salas existentes. O início dos palpites fica na
+// revisão (esp- enquanto aguarda começar, G<timestamp>- durante os palpites).
+const CHOOSE_MS=3*60*1000;
+const GUESS_MS=3*60*1000;
 const roundKey=now=>'T'+Math.floor(now).toString(36)+'-'+randomId().slice(0,10);
+const waitRev=()=>'esp-'+randomId().slice(0,16);
+const guessRev=now=>'G'+Math.floor(now).toString(36)+'-'+randomId().slice(0,9);
+function nextGuessRev(state){
+  const stamp=/^G([0-9a-z]+)-/.exec(state?.rev||'');
+  return stamp?'G'+stamp[1]+'-'+randomId().slice(0,9):randomId();
+}
+const waitingToStart=state=>state?.stage==='guess'&&!!state.rev?.startsWith('esp-');
 function deadline(state){
-  const stamp=/^T([0-9a-z]+)-/.exec(state.key);
-  return stamp?parseInt(stamp[1],36)+ROUND_MS:Infinity;
+  if(!state)return Infinity;
+  if(state.stage==='choose'){
+    const stamp=/^T([0-9a-z]+)-/.exec(state.key);
+    return stamp?parseInt(stamp[1],36)+CHOOSE_MS:Infinity;
+  }
+  if(state.stage==='guess'){
+    if(waitingToStart(state))return Infinity;
+    const gStamp=/^G([0-9a-z]+)-/.exec(state.rev||'');
+    if(gStamp)return parseInt(gStamp[1],36)+GUESS_MS;
+    const stamp=/^T([0-9a-z]+)-/.exec(state.key);
+    return stamp?parseInt(stamp[1],36)+CHOOSE_MS:Infinity;
+  }
+  return Infinity;
 }
 const playing=state=>state?.stage==='choose'||state?.stage==='guess';
 const outOfTime=state=>state.rev.startsWith('fim-');
 function remaining(state,now){
   if(outOfTime(state))return 0;
-  return Math.max(0,Math.min(ROUND_MS,deadline(state)-now));
+  if(waitingToStart(state))return GUESS_MS;
+  const limit=state?.stage==='guess'?GUESS_MS:CHOOSE_MS;
+  return Math.max(0,Math.min(limit,deadline(state)-now));
 }
 function clockText(ms){
   const secs=Math.ceil(ms/1000);
@@ -86,14 +108,21 @@ function nextRound(s,now=Date.now()){
 }
 function publish(s,chosen,word){
   if(s.stage!=='choose'||!chosen.length||chosen.length>5||new Set(chosen).size!==chosen.length||chosen.some(i=>!icons[i]||blockedClue(word,i)))throw Error('Escolha de 1 a 5 símbolos.');
-  return {...s,clues:chosen,category:s.show?word.cat:'',stage:'guess',turn:s.ids[turnIndex(s)],rev:randomId()};
+  return {...s,clues:chosen,category:s.show?word.cat:'',stage:'guess',turn:s.ids[turnIndex(s)],rev:waitRev()};
+}
+function beginGuessing(s,now=Date.now()){
+  if(s.stage!=='guess'||!waitingToStart(s))return s;
+  const next={...s,rev:guessRev(now)};
+  delete next.pending;
+  return next;
 }
 function evaluate(s,word,guess){
   const player=turnIndex(s),history=[...list(s.history),{player,guess}];
-  const next={...s,history,rev:randomId()};
-  delete next.pending;
   const hit=match(word,guess);
-  if(!hit&&history.length<s.tries*(s.names.length-1)){
+  const continuing=!hit&&history.length<s.tries*(s.names.length-1);
+  const next={...s,history,rev:continuing?nextGuessRev(s):randomId()};
+  delete next.pending;
+  if(continuing){
     next.turn=s.ids[turnIndex(next)];
     return next;
   }

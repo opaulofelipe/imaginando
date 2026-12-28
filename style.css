@@ -228,6 +228,7 @@ dialog p,dialog li{font-size:15px}
 .progress .light{justify-self:end}
 .clock,.timeoutLabel{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:5px 11px;border-radius:20px;background:#e1f1ff;color:var(--ink);font-size:17px;font-weight:700;line-height:1.4;font-variant-numeric:tabular-nums}
 .clock svg{width:19px;height:19px}
+.clock.paused{background:#f0eee9;color:var(--muted)}
 .clock.urgent,.timeoutLabel{background:#ffe1d5;color:#a3230e}
 .timeoutLabel{margin:0 0 12px}
 #clock{min-width:48px;text-align:center}

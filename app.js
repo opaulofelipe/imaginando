@@ -82,9 +82,9 @@ function dialog(title,body){
 function help(){
   dialog('Como jogar',`<ol>
   <li><b>Reúna de 2 a 6 pessoas.</b> Usem o mesmo aparelho ou compartilhem um código de sala. Cada volta dá a todos uma vez de escolher dicas.</li>
-  <li><b>Vocês têm 5 minutos por rodada.</b> O tempo começa ao abrir a rodada. Quanto mais rápido você enviar as dicas, mais tempo os outros terão para adivinhar.</li>
+  <li><b>3 minutos para dicas e 3 minutos para palpites.</b> O primeiro relógio começa ao abrir a rodada. Depois de enviar as dicas, o tempo pausa até quem vai responder tocar em <b>Começar</b>.</li>
   <li><b>Veja a palavra em segredo.</b> Você pode trocar o sorteio uma vez. Escolha de 1 a 5 símbolos em qualquer ordem. Toque de novo para remover. Cada aba mostra os 24 símbolos de uma vez.</li>
-  <li><b>Passe a vez.</b> Depois de enviar as dicas, os demais digitam um palpite por vez, na ordem da lista. É possível passar. A rodada termina no primeiro acerto, quando acabam as tentativas ou quando o relógio chega a zero.</li>
+  <li><b>Hora dos palpites.</b> Depois de tocar em <b>Começar</b>, os demais têm 3 minutos para chutar (3 palpites por pessoa no padrão), na ordem da lista. É possível passar. A rodada termina no primeiro acerto, quando acabam as tentativas ou quando o relógio chega a zero.</li>
   <li><b>Some os pontos.</b> Quem acerta ganha 2 pontos e quem deu as dicas ganha 1. Sem acerto, ninguém pontua. Em caso de empate, a vitória é compartilhada.</li></ol>
   <div class="example">🐾 🏊 🔺 🔵 🌊<small>Animal, nadar, pontudo, azul e água</small><b>Uma possibilidade é “tubarão”.</b></div>
   <p>Valem respostas sem acento e algumas variações de nomes e títulos. Na sala online, mantenha o jogo aberto para que seu aparelho confira os palpites quando você der as dicas.</p>${button('close','Entendi')}`);
@@ -127,7 +127,7 @@ function setup(type,keep=false){
     `<div class="divider"></div>${options('cycles','Voltas por partida',4)}${options('tries','Palpites por pessoa',3)}
     <label class="row opt">Mostrar categoria da palavra<input type="checkbox" id="show" ${settings.show?'checked':''}></label>
     ${button('categories',svg('stack')+`<b>Categorias</b><small>${settings.cats.length} de ${categories.length}</small>`+svg('arrow'),'select')}
-    <p class="note">${local?settings.cycles*names.length+' rodadas. ':''}${settings.cycles===1?'Cada pessoa dá dicas uma vez.':'Cada pessoa dá dicas '+settings.cycles+' vezes.'}<br><b>5 minutos</b> por rodada para dicas e palpites.</p>`}
+    <p class="note">${local?settings.cycles*names.length+' rodadas. ':''}${settings.cycles===1?'Cada pessoa dá dicas uma vez.':'Cada pessoa dá dicas '+settings.cycles+' vezes.'}<br><b>3 minutos</b> para dicas + <b>3 minutos</b> para palpites.</p>`}
     ${go('start',local?'Começar partida':join?'Entrar na sala':'Criar sala')}<div id="status" role="status"></div>`,'panel setup',!keep);
 }
 function catDialog(){
@@ -144,7 +144,7 @@ function lobby(){
   const players=seats.filter(k=>room.players[k]);
   content(`<p class="eyebrow">Código da sala</p>
     <div class="row code"><strong>${net.code}</strong>${button('invite',svg('share')+'Convidar','light')}</div>
-    <p class="note">${players.length} de 6 jogadores · ${unit(room.options.cycles,'volta')} · ${unit(room.options.tries,'palpite')} por pessoa<br>5 minutos por rodada para dicas e palpites</p>
+    <p class="note">${players.length} de 6 jogadores · ${unit(room.options.cycles,'volta')} · ${unit(room.options.tries,'palpite')} por pessoa<br>3 minutos para dicas + 3 minutos para palpites</p>
     <div class="fields">${players.map((k,i)=>{
       const p=room.players[k];
       return `<div class="field">${avatar(i)}<b>${esc(p.name)}${net.uid===p.uid?' (você)':''}</b>${k==='a'?'<small>Anfitrião</small>':isHost()?button('kick',svg('close'),'plain',`data-key="${k}" aria-label="Remover jogador"`):''}</div>`
@@ -188,7 +188,7 @@ async function change(next){
 }
 function receive(next){
   // Uma partida local salva pela versão anterior ganha seu primeiro relógio ao retomar.
-  if(!net&&playing(next)&&!Number.isFinite(deadline(next))){
+  if(!net&&playing(next)&&!waitingToStart(next)&&!Number.isFinite(deadline(next))){
     const saved=read(secretKey());
     const key=roundKey(clockNow());
     if(saved?.key===next.key)store(secretKey(),{...saved,key});
@@ -211,20 +211,21 @@ function receive(next){
   if(modal.open&&(expired()||!modal.querySelector('ol')))modal.close();
   render();
   tick();
-  if(!expired()&&s.pending&&giving()&&draft&&checking!==s.rev)checkGuess();
+  if(!expired()&&s.pending&&giving()&&(waitingToStart(s)||draft)&&checking!==s.rev)checkGuess();
 }
 async function checkGuess(){
   if(expired())return tick();
   const revision=s.rev;checking=revision;
-  try{await change(evaluate(s,draft.word,s.pending.text))}
+  try{await change(waitingToStart(s)?beginGuessing(s,clockNow()):evaluate(s,draft.word,s.pending.text))}
   catch(e){if(s?.rev===revision){error(e);checking='';render()}}
   finally{if(checking===revision)checking=''}
 }
 const who=i=>esc(s.names[i]);
 function topbar(){
   const i=ownerIndex(s);
-  const ms=timed()?remaining(s,clockNow()):null;
-  const clock=ms===null?'':`<div class="clock${ms<=30000?' urgent':''}" role="timer" aria-label="Tempo restante da rodada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13.5" r="8.5"/><path d="M10 2h4m-2 3V2m0 7v5l3 1M19 7l1.5-1.5"/></svg><span id="clock">${clockText(ms)}</span></div>`;
+  const paused=waitingToStart(s);
+  const ms=timed()||paused?remaining(s,clockNow()):null;
+  const clock=ms===null?'':`<div class="clock${paused?' paused':ms<=30000?' urgent':''}" role="timer" aria-label="${paused?'Tempo pronto para iniciar':s.stage==='choose'?'Tempo para escolher as dicas':'Tempo para os palpites'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13.5" r="8.5"/><path d="M10 2h4m-2 3V2m0 7v5l3 1M19 7l1.5-1.5"/></svg><span id="clock">${clockText(ms)}</span></div>`;
   return `<div class="row progress"><span>Rodada ${s.round+1} de ${total(s)}</span>${clock}${button('score','Placar','light mini')}</div>
     <div class="track"><div style="width:${100*(s.round+1)/total(s)}%"></div></div>
     <div class="row start giver">${avatar(i)}<b>${who(i)}</b> dá as dicas</div>`;
@@ -247,7 +248,7 @@ function picker(){
   ${tiles(chosen,true)}</div>
   <div class="palette"><div class="tabs">${groups.map((t,i)=>button('tab',t.label,'',`data-i="${i}" aria-pressed="${i===tab}"`)).join('')}</div>
   <div class="grid" role="group" aria-label="${g.title}">${g.items.map(item=>button('pick',`<span aria-hidden="true" class="emoji">${item.emoji}</span><span class="caption">${symbolLabel(item)}</span>`,'symbol',`data-i="${item.id}" aria-label="${item.label}" title="${item.label}" aria-pressed="${chosen.includes(item.id)}" ${blockedClue(word,item.id)?'disabled aria-disabled="true"':''}`)).join('')}</div></div>
-  ${go('publish',net?'Enviar dicas':'Ocultar palavra e jogar',chosen.length?'':'disabled')}`;
+  ${go('publish',net?'Enviar dicas':'Ocultar palavra',chosen.length?'':'disabled')}`;
 }
 function historyList(){
   return s.history?`<div class="history"><b>Palpites</b>${[...s.history].reverse().map(h=>`<div class="row"><span>${who(h.player)}</span><strong>${esc(h.guess||'Passou')}</strong></div>`).join('')}</div>`:'';
@@ -255,6 +256,14 @@ function historyList(){
 function guesses(){
   const i=turnIndex(s),mine=!net||net.uid===s.turn;
   const pending=s.pending;
+  if(waitingToStart(s)){
+    return `<section class="center"><div class="bigemoji">⏱️</div><p class="eyebrow">Dicas prontas</p>
+      <h2>${!net?'Passe para '+who(i):mine?'Sua vez, '+who(i)+'!':'Aguardando '+who(i)+' começar…'}</h2>
+      <p>${!net?`${who(ownerIndex(s))} escolheu ${unit(s.clues.length,'dica')}. Toque em começar para ver os símbolos e iniciar os <b>3 minutos</b> (${unit(s.tries,'palpite')} por pessoa).`:mine?`${who(ownerIndex(s))} enviou ${unit(s.clues.length,'dica')}. Toque em começar para ver os símbolos e iniciar os <b>3 minutos</b> (${unit(s.tries,'palpite')} por pessoa).`:`Os símbolos aparecerão assim que ${who(i)} iniciar os <b>3 minutos</b> de palpites.`}</p>
+      ${pending?`<p>Iniciando os palpites…</p>${giving()?button('retry','Iniciar agora','link'):''}`:mine?go('beginGuess','Começar'):'<div class="waiting">Aguardando começar…</div>'}
+      ${net&&giving()?`<p>${draft?'Sua palavra é <b>'+esc(draft.word.palavra)+'</b>. Mantenha o jogo aberto.':'Palavra indisponível neste aparelho. Peça ao anfitrião para pular a rodada.'}</p>`:''}
+      </section>`;
+  }
   return `<section class="center"><p class="eyebrow">${s.category?esc(s.category):'Palavra secreta'}</p>
     ${tiles(s.clues)}
     <h2>${mine&&net?'Sua vez, '+who(i)+'!':'Vez de '+who(i)}</h2>
@@ -302,7 +311,7 @@ function render(keep=false){
 }
 async function submitGuess(text){
   if(expired())return tick();
-  if(s?.stage!=='guess'||s.pending||(net&&s.turn!==net.uid))return;
+  if(s?.stage!=='guess'||waitingToStart(s)||s.pending||(net&&s.turn!==net.uid))return;
   if(text&&!norm(text))throw Error('Digite uma palavra ou passe a vez.');
   if(net)await net.submit(s,text);
   else await change(evaluate(s,draft.word,text));
@@ -384,6 +393,11 @@ async function action(a,i,k){
     case 'swap':return dialog('Trocar de palavra?',`<p>Você pode trocar uma vez nesta rodada. As dicas escolhidas serão apagadas.</p><div class="actions">${button('close','Cancelar','secondary')}${button('swapNow','Trocar')}</div>`);
     case 'swapNow':modal.close();if(!draft.swapped)newDraft(draft);return render();
     case 'publish':return change(publish(s,[...draft.chosen],draft.word));
+    case 'beginGuess':{
+      if(s?.stage!=='guess'||!waitingToStart(s)||s.pending||(net&&s.turn!==net.uid))return;
+      if(!net||isHost())return change(beginGuessing(s,clockNow()));
+      return net.submit(s,'');
+    }
     case 'pass':return submitGuess('');
     case 'retry':if(checking!==s.rev)return checkGuess();return;
     case 'score':return dialog('Placar',score()+(net?`<p>Sala ${net.code}</p>`:''));
@@ -424,7 +438,7 @@ async function boot(){
     categories=Object.keys(data);
     words=categories.flatMap(cat=>data[cat].map(w=>({...w,cat})));
     if(!words.length)throw Error();
-    settings={cycles:2,tries:2,show:true,cats:[...categories]};
+    settings={cycles:2,tries:3,show:true,cats:[...categories]};
     const query=new URLSearchParams(location.search);
     invite=(query.get('sala')||'').trim().toUpperCase();
     if(validCode(invite))setup('join');else home();
