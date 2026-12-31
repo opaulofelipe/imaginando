@@ -1,31 +1,47 @@
 // Lógica compartilhada pelos modos local e online.
+let iconId=0;
 const groups = [
   [
-    "Tipo",
-    "O que é?",
-    "🧍 Pessoa|🐾 Animal|🌿 Vegetal|📦 Objeto|📍 Lugar|🍴 Comida|🚗 Veículo|📖 Livro|🎬 Filme|🎵 Música|🎭 Personagem|💭 Sentimento|💡 Conceito|📅 Evento|👥 Grupo|⚡ Fenômeno|🗣️ Expressão|🎮 Jogo|👔 Profissão|🦠 Doença|🏗️ Construção|⚙️ Invenção|🔣 Símbolo|🎸 Instrumento"
+    "Seres e temas",
+    "Seres, temas e atividades",
+    "📦 Objeto|🎁 Pacote|🧍 Pessoa|👪 Família|👥 Grupo|👩 Mulher|👰 Esposa|👨 Homem|🤵 Marido|👔 Profissão|🎢 Recreação|⚽ Esporte|🏃 Atividade|🐾 Animal|🪴 Planta|🌳 Natureza|📚 Literatura|✍️ Escrever|📖 Livro|🎵 Música|🎶 Nota|🎬 Filme|📷 Câmera|🎨 Arte|🗿 Escultura|🖼️ Pintura|📺 Televisão|🎞️ Seriado|🏷️ Título|™️ Marca|💡 Ideia|🗣️ Expressão|💬 Diálogo|👅 Língua|🔤 Palavra|📍 Lugar|🗺️ País|🚩 Bandeira|🏢 Prédio|🏙️ Cidade|📅 Data|🎟️ Evento|🏖️ Feriado|🎂 Aniversário|🎉 Celebração|🚰 Hidráulica|🌊 Mar|🏊 Nadar|✈️ Avião|🛩️ Aviação|🦅 Voo|🚜 Veículo|🚗 Carro|🏍️ Moto|🛠️ Ferramenta|🏗️ Construir|🎮 Jogo|🧸 Brinquedo|🪁 Infância|👕 Roupa|🕶️ Acessório|🎭 Fantasia|🍽️ Comida|🥗 Nutrição|🏠 Casa|🛋️ Interior|🧹 Doméstico"
   ],
   [
-    "Ação",
-    "O que faz?",
-    "🏃 Mover|✈️ Voar|🏊 Nadar|🗣️ Falar|🧠 Pensar|👀 Ver|👂 Ouvir|🍴 Comer|😴 Dormir|🛠️ Criar|💥 Destruir|🔄 Mudar|⚔️ Lutar|🤝 Ajudar|🔎 Buscar|🔗 Unir|✂️ Separar|🛡️ Proteger|🧳 Viajar|💃 Dançar|💼 Trabalhar|🧑‍🏫 Ensinar|🙈 Esconder|🚫 Impedir"
+    "Qualidades",
+    "Qualidades e conceitos",
+    "✅ Realidade|📜 História|🦄 Ficção|🌠 Desejo|🧑 Jovem|🧒 Criança|👶 Bebê|👴 Velho|🏺 Passado|🐌 Lento|🥱 Entediante|🐢 Tartaruga|⚡ Rápido|🔥 Instigante|🐇 Lebre|🛡️ Proteção|🧱 Parede|⚔️ Conflito|🗡️ Arma|🌱 Vida|❤️ Coração|💘 Amor|💀 Morte|😈 Maldade|🦠 Doença|😄 Alegre|➕ Positivo|😢 Triste|➖ Negativo|🔌 Eletrônico|💻 Computador|⚙️ Mecânico|🏭 Industrial|💰 Dinheiro|💎 Rico|💸 Caro|⏳ Tempo|🙏 Religião|🐉 Mito|👑 Poder|🏛️ Política|🔬 Ciência|🧮 Matemática|🧪 Química|🩺 Médico|💊 Remédio|🩹 Cura"
   ],
   [
-    "Traço",
-    "Como é?",
-    "🐘 Grande|🐜 Pequeno|⚡ Rápido|🐢 Lento|💪 Forte|🪫 Fraco|🔥 Quente|❄️ Frio|➕ Positivo|➖ Negativo|🏺 Antigo|🆕 Novo|💥 Intenso|🫧 Suave|🧩 Complexo|👌 Simples|💀 Perigoso|😂 Engraçado|🪶 Leve|🏋️ Pesado|✅ Real|💭 Imaginário|💎 Raro|🔁 Comum"
+    "Corpo",
+    "Corpo e sentidos",
+    "👤 Cabeça|🙂 Face|💪 Braço|✋ Mão|🫀 Peito|🧘 Abdômen|🦵 Perna|🦶 Pé|👂 Orelha|🔊 Som|🎧 Ouvir|👃 Nariz|💨 Odor|🌺 Cheirar|👁️ Olho|👀 Ver|👄 Boca|😋 Sabor|🍴 Comer"
   ],
   [
-    "Cor",
-    "Qual é o aspecto visual?",
-    "🔴 Vermelho|🟠 Laranja|🟡 Amarelo|🟢 Verde|🔵 Azul|🟣 Roxo|🟤 Marrom|⚫ Preto|⚪ Branco|🌸 Rosa|🩶 Cinza|🌈 Colorido|✨ Brilhante|💎 Transparente|⭕ Redondo|🟦 Quadrado|🔺 Pontudo|📏 Comprido|🥇 Dourado|🥈 Prateado|🦓 Listrado|🌑 Escuro|🧱 Sólido|💧 Líquido"
+    "Clima e mat.",
+    "Clima, elementos e materiais",
+    "☁️ Nuvem|🌧️ Chuva|❄️ Neve|🥶 Frio|⚡ Raio|🔋 Eletricidade|⛈️ Tempestade|😡 Fúria|🌙 Noite|🌕 Lua|☀️ Sol|🥵 Calor|🔦 Luz|🌤️ Diurno|🔥 Fogo|🕯️ Queimar|💧 Água|💦 Líquido|🐠 Aquático|🌬️ Ar|💨 Vento|🌍 Terra|🗑️ Sujeira|🌿 Crescer|🪨 Pedra|⛏️ Mineral|🔩 Duro|🪵 Madeira|⛓️ Metal|🧵 Tecido|🧴 Plástico|🛞 Borracha|📄 Papel"
   ],
   [
-    "Tema",
-    "A que universo pertence?",
-    "🇧🇷 Brasil|🌍 Mundo|🌳 Natureza|🌊 Água|🌌 Espaço|📜 História|🏛️ Política|💰 Dinheiro|🧪 Ciência|💻 Tecnologia|🙏 Religião|🎨 Arte|⚽ Esporte|🧙 Fantasia|🏠 Cotidiano|💼 Trabalho|🧬 Corpo|🕰️ Tempo|👪 Família|⚔️ Guerra|❤️ Amor|🩺 Saúde|🎓 Educação|🐉 Mitologia"
+    "Relações",
+    "Relações e números",
+    "↔️ Oposto|💔 Quebrar|✂️ Separar|🌗 Metade|🧩 Fragmento|♾️ Multiplicidade|🌫️ Pó|🍕 Parte|♟️ Peça|📥 Dentro|🥅 Grade|🕸️ Rede|🔒 Prisão|0️⃣ Zero|1️⃣ Um"
+  ],
+  [
+    "Formas",
+    "Linhas e formas",
+    "➖ Reta|🪶 Suave|📈 Subir|↪️ Curva|⚪ Arredondado|✝️ Cruz|❌ Intersecção|➕ Soma|〽️ Zigue-zague|🔪 Cortante|⚖️ Desigual|🌀 Espiral|😵‍💫 Intoxicação|🤪 Loucura|🐍 Serpentina|〰️ Ondulado|💇 Cabelo|💍 Anel|🔄 Ciclo|⭕ Círculo|🔘 Botão|🔺 Triângulo|⭐ Estrela|🪧 Retângulo|🟦 Quadrado|📐 Plano|🧊 Cubo|🧱 Tijolo|🔮 Esfera|⛰️ Pirâmide|🥫 Cilindro|🍦 Cone|🫧 Oco|🕳️ Buraco"
+  ],
+  [
+    "Tamanho e ação",
+    "Tamanho, posição e ação",
+    "🦒 Alto|🐜 Pequeno|🐘 Gigante|📐 Largo|📏 Longo|🥢 Magro|🎯 Perto|🤏 Curto|🏔️ Topo|🐎 Montaria|⬇️ Baixo|⬅️ Esquerda|🥇 Primeiro|➡️ Direita|🏁 Fim|↩️ Virar|🔁 Circundar|🔧 Usar|🏃 Verbo"
+  ],
+  [
+    "Cores",
+    "Cores",
+    "🔴 Vermelho|🟠 Laranja|🟡 Amarelo|🟢 Verde|🔵 Azul|🟣 Roxo|🌸 Rosa|🟤 Marrom|⚫ Preto|🩶 Cinza|⚪ Branco|✨ Claro|💎 Transparente"
   ]
-].map(([label,title,raw],g)=>({label,title,items:raw.split('|').map((s,i)=>({id:g*24+i,emoji:s.slice(0,s.indexOf(' ')),label:s.slice(s.indexOf(' ')+1)}))}));
+].map(([label,title,raw])=>({label,title,items:raw.split('|').map(s=>({id:iconId++,emoji:s.slice(0,s.indexOf(' ')),label:s.slice(s.indexOf(' ')+1)}))}));
 const icons=groups.flatMap(g=>g.items);
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/^(o|a|os|as|the)\s+/,'').replace(/[^a-z0-9]/g,'');
 const match=(w,guess)=>!!norm(guess)&&[w.palavra,...(w.aceita||[])].some(a=>norm(a)===norm(guess));

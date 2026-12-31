@@ -379,12 +379,25 @@ dialog p,dialog li{font-size:15px}
  .choosing .symbol[aria-pressed=true]::after{width:12px;font-size:9px;line-height:12px;top:1px;right:1px}
 }
 
-/* Abas compactas: evita que rótulos invadam abas vizinhas. */
-.tabs button{flex:1 1 0;min-width:0;padding-inline:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-
-/* 24 dicas por aba, sem paginação. */
-.choosing .grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(6,auto)}
-.choosing .symbol{min-width:0;padding-inline:2px}
-.choosing .caption{overflow-wrap:anywhere}
-@media(min-width:761px), (orientation:landscape) and (min-width:560px){.choosing .grid{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(4,1fr)}}
-@media(orientation:landscape) and (max-height:550px) and (min-width:560px){.choosing .symbol{min-height:clamp(38px,calc((100svh - 140px)/4),65px);gap:0}.choosing .symbol .emoji{font-size:clamp(19px,5.5svh,28px)}.choosing .caption{font-size:clamp(10px,2.8svh,13px)}}
+/* 8 categorias de dicas com rolagem vertical. */
+.choosing .tabs{flex-wrap:wrap;gap:5px}
+.choosing .tabs button{flex:1 1 auto;min-width:0;padding:6px 9px;min-height:34px;font-size:13px;white-space:nowrap}
+.groupTitle{margin:10px 0 6px;font-size:14px}
+.choosing .grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:auto;gap:6px;margin-top:0}
+.choosing .symbol{min-width:0;min-height:60px;padding:6px 3px;gap:3px;font-size:12px}
+.choosing .symbol .emoji{font-size:25px;line-height:1.1}
+.choosing .caption,.tile small{overflow-wrap:break-word;hyphens:auto}
+@media(max-width:420px){
+ .choosing .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .choosing .tabs button{font-size:12px;padding:5px 8px;min-height:32px}
+}
+@media(min-width:761px), (orientation:landscape) and (min-width:560px){
+ .choosing .grid{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:none;gap:7px}
+ .choosing .symbol{min-height:68px;font-size:12px}
+ .choosing .symbol .emoji{font-size:27px}
+}
+@media(min-width:1000px){
+ .choosing{margin-top:clamp(0px,2vh,24px);align-items:start}
+ .choosing .palette{max-height:calc(100svh - 140px);overflow:hidden}
+ .choosing .grid{overflow-y:auto;padding-right:4px;align-content:start}
+}

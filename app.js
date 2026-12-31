@@ -87,7 +87,7 @@ function help(){
   dialog('Como jogar',`<ol>
   <li><b>Reúna de 2 a 6 pessoas.</b> Usem o mesmo aparelho ou compartilhem um código de sala. Cada volta dá a todos uma vez de escolher dicas.</li>
   <li><b>3 minutos para dicas e 1 minuto por palpite.</b> O primeiro relógio começa ao abrir a rodada. Depois de enviar as dicas, o tempo pausa até quem vai responder tocar em <b>Começar</b>.</li>
-  <li><b>Veja a palavra em segredo.</b> Você pode trocar o sorteio uma vez. Escolha de 1 a 5 símbolos em qualquer ordem. Toque de novo para remover. Cada aba mostra os 24 símbolos de uma vez.</li>
+  <li><b>Veja a palavra em segredo.</b> Você pode trocar o sorteio uma vez. Escolha de 1 a 5 símbolos em qualquer ordem, navegando pelas categorias. Toque de novo para remover.</li>
   <li><b>Hora dos palpites.</b> Depois de tocar em <b>Começar</b>, cada jogador tem 1 minuto na sua vez para chutar ou passar (3 palpites por pessoa no padrão). Se o minuto acabar, a vez passa para o próximo. A rodada termina no primeiro acerto ou quando acabam as tentativas.</li>
   <li><b>Some os pontos.</b> Quem acerta ganha 2 pontos e quem deu as dicas ganha 1. Sem acerto, ninguém pontua. Em caso de empate, a vitória é compartilhada.</li></ol>
   <div class="example">🐾 🏊 🔺 🔵 🌊<small>Animal, nadar, pontudo, azul e água</small><b>Uma possibilidade é “tubarão”.</b></div>
@@ -250,7 +250,8 @@ function picker(){
   ${swapped?'':button('swap',svg('refresh')+'Trocar','light mini','title="Uma troca por rodada"')}</section>
   <div class="row pickCount"><b>Suas dicas</b><small>${chosen.length} de 5</small></div>
   ${tiles(chosen,true)}</div>
-  <div class="palette"><div class="tabs">${groups.map((t,i)=>button('tab',t.label,'',`data-i="${i}" aria-pressed="${i===tab}"`)).join('')}</div>
+  <div class="palette"><div class="tabs">${groups.map((t,i)=>button('tab',t.label,'',`data-i="${i}" title="${t.title}" aria-pressed="${i===tab}"`)).join('')}</div>
+  <div class="row groupTitle"><b>${g.title}</b><small>${g.items.length} dicas</small></div>
   <div class="grid" role="group" aria-label="${g.title}">${g.items.map(item=>button('pick',`<span aria-hidden="true" class="emoji">${item.emoji}</span><span class="caption">${symbolLabel(item)}</span>`,'symbol',`data-i="${item.id}" aria-label="${item.label}" title="${item.label}" aria-pressed="${chosen.includes(item.id)}" ${blockedClue(word,item.id)?'disabled aria-disabled="true"':''}`)).join('')}</div></div>
   ${go('publish',net?'Enviar dicas':'Ocultar palavra',chosen.length?'':'disabled')}`;
 }

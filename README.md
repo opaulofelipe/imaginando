@@ -34,13 +34,13 @@ Nos últimos 30 segundos da escolha (e nos últimos 15 segundos de cada palpite)
 - Escolha o número de voltas (1 a 4) e de palpites por pessoa em cada rodada (1 a 3). O padrão é duas voltas e três palpites. Cada participante dá dicas uma vez por volta.
 - Escolha as categorias do sorteio. Desative **Mostrar categoria da palavra** para aumentar a dificuldade.
 - Quem dá as dicas toca em **Ver minha palavra**. Pode trocar a palavra uma vez antes de enviar os símbolos. A troca limpa as dicas selecionadas.
-- Use as abas **Tipo**, **Ação**, **Traço**, **Cor** e **Tema**. Cada aba mostra seus 24 símbolos juntos. O jogo adapta a grade à largura da tela e aceita o celular em pé ou deitado. Combine até cinco símbolos, inclusive da mesma aba. Para retirar uma dica, toque nela novamente.
+- Use as 8 abas de categorias (**Seres, temas e atividades**, **Qualidades e conceitos**, **Corpo e sentidos**, **Clima, elementos e materiais**, **Relações e números**, **Linhas e formas**, **Tamanho, posição e ação** e **Cores**). A grade rola verticalmente e se adapta à largura da tela. Combine até cinco símbolos, inclusive da mesma aba. Para retirar uma dica, toque nela novamente.
 - Os palpites começam pela pessoa seguinte a quem deu as dicas. Cada participante pode chutar ou passar. Se todos errarem e ainda houver tentativas, a ordem recomeça. A rodada também termina no primeiro acerto ou quando se esgotam os palpites.
 - Quem acerta ganha 2 pontos e quem deu as dicas ganha 1. Se ninguém acertar, ninguém pontua. No fim, vence a maior pontuação. Em caso de empate, os líderes dividem a vitória.
 
 ## Retomar e encerrar
 
-O navegador guarda o progresso local. Após uma atualização da página, use **Retomar partida local** ou **Voltar à sala**. Em salas online, mantenha o mesmo aparelho, navegador e perfil. A palavra fica no aparelho de quem dá as dicas até a revelação. Esse aparelho verifica os palpites automaticamente e precisa permanecer conectado, com a página aberta. Se ele perder os dados locais, o anfitrião pode **Pular rodada**. O anfitrião deve permanecer conectado para confirmar o fim da rodada. Para usar os 120 símbolos online, atualize o bloco de regras do Pictô com Ativar-Picto.html (limite de ID 119). Todos devem recarregar o site para usar a mesma versão. Rodadas online abertas pela versão antiga recebem o cronômetro a partir da rodada seguinte, quando o anfitrião já estiver usando a versão atualizada.
+O navegador guarda o progresso local. Após uma atualização da página, use **Retomar partida local** ou **Voltar à sala**. Em salas online, mantenha o mesmo aparelho, navegador e perfil. A palavra fica no aparelho de quem dá as dicas até a revelação. Esse aparelho verifica os palpites automaticamente e precisa permanecer conectado, com a página aberta. Se ele perder os dados locais, o anfitrião pode **Pular rodada**. O anfitrião deve permanecer conectado para confirmar o fim da rodada. Para usar os 247 símbolos online, atualize o bloco de regras do Pictô com Ativar-Picto.html (limite de ID 246). Todos devem recarregar o site para usar a mesma versão. Rodadas online abertas pela versão antiga recebem o cronômetro a partir da rodada seguinte, quando o anfitrião já estiver usando a versão atualizada.
 
 O anfitrião inicia a partida, avança as rodadas e oferece a revanche. Use **Sair** e confirme o encerramento para apagar a sala. Fechar a aba mantém a sala disponível para retorno. O jogo foi pensado para grupos de confiança. Usuários autenticados com o código conseguem ler a sala, e a arbitragem ocorre nos navegadores. Use apelidos e compartilhe o código apenas com os convidados.
 
@@ -54,7 +54,7 @@ O arquivo `palavras.json` tem oito categorias de 80 entradas. Edite os itens den
 
 A verificação ignora acentos, maiúsculas, pontuação, espaços e artigos definidos iniciais em português e inglês. Outras formas devem ser incluídas em `aceita`. Mantenha ao menos duas palavras por categoria para permitir a troca. Na configuração atual, 80 entradas por categoria bastam para todas as rodadas, mesmo usando apenas uma categoria. O jogo evita repetir respostas reveladas durante a mesma partida.
 
-Os 120 símbolos ficam em `jogo.js`. Os desenhos do logotipo e das cartas estão em `marca.svg` e `cartas.svg`. A fonte DM Sans acompanha o projeto com a licença em `OFL.txt`.
+Os 247 símbolos ficam em `jogo.js`. Os desenhos do logotipo e das cartas estão em `marca.svg` e `cartas.svg`. A fonte DM Sans acompanha o projeto com a licença em `OFL.txt`.
 
 ## Referências técnicas
 
